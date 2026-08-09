@@ -1,0 +1,9 @@
+{
+  "name": "04_mean_reverting_chop",
+  "description": "high-vol chop, strong pull back to the anchor",
+  "created_by": "replay-format::synthetic",
+  "record_count": 9119,
+  "sha256_hex": "7d8873164ae703ebc2f88eb80c73602b729099e39a0cb7e21271ef9627133a09",
+  "start_ts_ms": 1700000000000,
+  "end_ts_ms": 1700000060000
+}

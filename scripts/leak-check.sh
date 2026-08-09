@@ -8,13 +8,17 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 fail=0
 
-# 64-byte JSON keypairs outside the sanctioned test-key dir.
+# 64-byte JSON keypairs outside the sanctioned test-key dir (tracked files only).
 while IFS= read -r f; do
   case "$f" in
-    ./fixtures/keys/*) ;;
-    *) echo "LEAK: keypair-like file outside fixtures/keys: $f"; fail=1 ;;
+    fixtures/keys/*) ;;
+    *)
+      if grep -qE '^\[([0-9]{1,3},){63}[0-9]{1,3}\]$' "$f" 2>/dev/null; then
+        echo "LEAK: keypair-like file outside fixtures/keys: $f"; fail=1
+      fi
+      ;;
   esac
-done < <(grep -rl --include='*.json' -E '^\[([0-9]{1,3},){63}[0-9]{1,3}\]$' . 2>/dev/null || true)
+done < <(git ls-files '*.json')
 
 # Common secret markers.
 if grep -rn --exclude-dir={.git,target} --exclude='leak-check.sh' -E 'FLY_API_TOKEN=|MAGICBLOCK_API_KEY=[A-Za-z0-9]|BEGIN (RSA|OPENSSH) PRIVATE KEY' .; then

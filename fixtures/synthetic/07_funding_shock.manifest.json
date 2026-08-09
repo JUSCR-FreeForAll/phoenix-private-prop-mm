@@ -1,0 +1,9 @@
+{
+  "name": "07_funding_shock",
+  "description": "flat price, funding rate spikes 100x at T/2",
+  "created_by": "replay-format::synthetic",
+  "record_count": 7775,
+  "sha256_hex": "7294188499a0970676e72f2670babb700751994be103f530553036e0f2028c3a",
+  "start_ts_ms": 1700000000000,
+  "end_ts_ms": 1700000060000
+}

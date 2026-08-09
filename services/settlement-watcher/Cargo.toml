@@ -3,5 +3,35 @@ name = "settlement-watcher"
 version = "0.1.0"
 edition = "2021"
 license = "MIT"
+description = "Single-key settlement daemon (PRD §11.7): watches the private-payment intake, drives the two-phase deposit machine (ConfirmPayment → CreateDepositBatch → SettleDepositBatch → ActivateShares) idempotently, and exposes operator one-shots for epochs and batches."
 
+# Key isolation (PRD §11.7, §15.4): this binary signs with the settlement
+# keypair only. The settlement signer cannot trade, so this crate must never
+# link strategy, risk-engine, venue, or execution-model code.
 [dependencies]
+shared-types = { workspace = true }
+
+anyhow = { workspace = true }
+bs58 = { workspace = true }
+bytemuck = { workspace = true }
+clap = { workspace = true }
+hex = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+
+solana-pubkey = { workspace = true, features = ["std", "curve25519"] }
+solana-keypair = { workspace = true }
+solana-signer = { workspace = true }
+solana-signature = { workspace = true }
+solana-instruction = { workspace = true }
+solana-transaction = { workspace = true, features = ["bincode"] }
+solana-rpc-client = { workspace = true }
+solana-rpc-client-api = { workspace = true }
+solana-commitment-config = { workspace = true }
+solana-system-interface = { workspace = true }
+
+[lints]
+workspace = true

@@ -1,0 +1,9 @@
+{
+  "name": "10_oracle_book_divergence",
+  "description": "index ramps ~1% away from a stationary book",
+  "created_by": "replay-format::synthetic",
+  "record_count": 7867,
+  "sha256_hex": "c2286d8e0ce085f64a3e7fac6bc63c4ef1d58e8e8e358752ce6c171a82e3bb19",
+  "start_ts_ms": 1700000000000,
+  "end_ts_ms": 1700000060000
+}

@@ -1,0 +1,9 @@
+{
+  "name": "06_vol_regime_jump",
+  "description": "low vol first half, 3x tick vol second half",
+  "created_by": "replay-format::synthetic",
+  "record_count": 8474,
+  "sha256_hex": "8867abd95035959151dcded11e694892509109719af00c8a700dc851707b0902",
+  "start_ts_ms": 1700000000000,
+  "end_ts_ms": 1700000060000
+}

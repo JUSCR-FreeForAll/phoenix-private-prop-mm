@@ -1,0 +1,9 @@
+{
+  "name": "02_upward_jump_buy_pressure",
+  "description": "+30bps jump at T/2 with persistent buy pressure",
+  "created_by": "replay-format::synthetic",
+  "record_count": 7840,
+  "sha256_hex": "a03d347064787a0b011406dc15e36b9865826775a88b2f5a0eac33eeb0d8e414",
+  "start_ts_ms": 1700000000000,
+  "end_ts_ms": 1700000060000
+}

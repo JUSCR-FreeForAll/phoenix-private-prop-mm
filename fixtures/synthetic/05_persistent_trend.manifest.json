@@ -1,0 +1,9 @@
+{
+  "name": "05_persistent_trend",
+  "description": "steady upward drift, no jumps",
+  "created_by": "replay-format::synthetic",
+  "record_count": 8006,
+  "sha256_hex": "4e72efc265ba35651211e94993ac4cc642ab8346587f1b3460a34b9ad73b1fef",
+  "start_ts_ms": 1700000000000,
+  "end_ts_ms": 1700000060000
+}

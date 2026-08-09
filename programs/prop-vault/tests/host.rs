@@ -215,7 +215,7 @@ fn tick_conversion_sol_anchor() {
     // SOL fixture market: tick_size 10, 100 lots per SOL, quote lot = 1 atom.
     assert_eq!(price_e6_to_ticks(150_000_000, 10, 100, 1), Ok(150_000));
     // Round trip.
-    assert_eq!(150_000u64 * 10 * 100 * 1, 150_000_000);
+    assert_eq!(150_000u64 * 10 * 100, 150_000_000);
 }
 
 #[test]

@@ -1,0 +1,9 @@
+{
+  "name": "03_downward_jump_sell_pressure",
+  "description": "-30bps jump at T/2 with persistent sell pressure",
+  "created_by": "replay-format::synthetic",
+  "record_count": 7866,
+  "sha256_hex": "a8d41709de4742b05f33666b95fbcb4fada94cc95f7a6cb7fd064d6b085848e8",
+  "start_ts_ms": 1700000000000,
+  "end_ts_ms": 1700000060000
+}

@@ -1,0 +1,9 @@
+{
+  "name": "09_withdrawal_shock",
+  "description": "MarketStatus marker at T/2 then persistently thinner book",
+  "created_by": "replay-format::synthetic",
+  "record_count": 7721,
+  "sha256_hex": "5238a43b9c1cafd99b754f0e404d457325c7fd78f096d624ca6975aeacd14a97",
+  "start_ts_ms": 1700000000000,
+  "end_ts_ms": 1700000060000
+}

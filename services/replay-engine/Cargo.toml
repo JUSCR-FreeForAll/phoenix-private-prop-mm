@@ -3,5 +3,18 @@ name = "replay-engine"
 version = "0.1.0"
 edition = "2021"
 license = "MIT"
+description = "Deterministic historical replay (PRD §11.4/§14.6): 10 scenario worlds x 4 maker profiles x 3 fill models."
 
 [dependencies]
+driver = { workspace = true }
+replay-format = { workspace = true }
+execution-model = { workspace = true }
+clap = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+anyhow = { workspace = true }
+sha2 = { workspace = true }
+hex = { workspace = true }
+
+[lints]
+workspace = true

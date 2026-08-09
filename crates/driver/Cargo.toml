@@ -1,0 +1,21 @@
+[package]
+name = "driver"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Shared strategy driver: replays market events through strategy policies against simulated execution venues. No transaction-submission capability exists in this dependency tree."
+
+[dependencies]
+strategy-core = { workspace = true }
+shared-types = { workspace = true }
+risk-engine = { workspace = true }
+execution-model = { workspace = true }
+replay-format = { workspace = true }
+venue = { workspace = true }
+doppler-types = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+anyhow = { workspace = true }
+
+[lints]
+workspace = true

@@ -61,13 +61,13 @@ fn check_owned_kind(acc: &AccountInfo, kind: AccountKind) -> Result<(), ProgramE
 }
 
 #[inline]
-fn load<'a, T: bytemuck::Pod>(data: &'a [u8]) -> Result<&'a T, ProgramError> {
+fn load<T: bytemuck::Pod>(data: &[u8]) -> Result<&T, ProgramError> {
     bytemuck::try_from_bytes(data)
         .map_err(|_| ProgramError::from(LedgerError::InvalidAccountData))
 }
 
 #[inline]
-fn load_mut<'a, T: bytemuck::Pod>(data: &'a mut [u8]) -> Result<&'a mut T, ProgramError> {
+fn load_mut<T: bytemuck::Pod>(data: &mut [u8]) -> Result<&mut T, ProgramError> {
     bytemuck::try_from_bytes_mut(data)
         .map_err(|_| ProgramError::from(LedgerError::InvalidAccountData))
 }

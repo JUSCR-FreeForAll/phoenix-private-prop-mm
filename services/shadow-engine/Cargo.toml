@@ -3,5 +3,20 @@ name = "shadow-engine"
 version = "0.1.0"
 edition = "2021"
 license = "MIT"
+description = "Live shadow mode (PRD §11.5/§14.7): consumes a market stream, simulates execution under three fill models, and emits WOULD_* decisions. This crate's dependency graph contains NO transaction-building, signing, or RPC-submission capability — proven by the no_transaction_path test."
 
+# INVARIANT (PRD §14.7 shadow acceptance #4/#5): no solana-rpc-client,
+# solana-transaction, solana-keypair, solana-signer, or any crate capable of
+# constructing/submitting a Solana transaction may appear here, directly or
+# transitively. tests/no_transaction_path.rs enforces this in CI.
 [dependencies]
+driver = { workspace = true }
+replay-format = { workspace = true }
+execution-model = { workspace = true }
+clap = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+anyhow = { workspace = true }
+
+[lints]
+workspace = true

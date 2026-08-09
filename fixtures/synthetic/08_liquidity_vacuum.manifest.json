@@ -1,0 +1,9 @@
+{
+  "name": "08_liquidity_vacuum",
+  "description": "depth collapses to 10% and spread widens mid-run",
+  "created_by": "replay-format::synthetic",
+  "record_count": 7177,
+  "sha256_hex": "b7cf60b699aac538df2269ad3af4b48c7f348ce423c25e34c18a85ba69008f98",
+  "start_ts_ms": 1700000000000,
+  "end_ts_ms": 1700000060000
+}

@@ -9,6 +9,7 @@ members = [
   "crates/execution-model",
   "crates/replay-format",
   "crates/venue",
+  "crates/driver",
   "services/replay-engine",
   "services/shadow-engine",
   "services/oracle-publisher",
@@ -38,6 +39,7 @@ risk-engine = { path = "crates/risk-engine" }
 execution-model = { path = "crates/execution-model" }
 replay-format = { path = "crates/replay-format" }
 venue = { path = "crates/venue" }
+driver = { path = "crates/driver" }
 
 borsh = { version = "1.5", features = ["derive"] }
 bytemuck = { version = "1.21", features = ["derive"] }

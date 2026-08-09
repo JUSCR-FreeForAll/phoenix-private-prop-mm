@@ -1,0 +1,9 @@
+{
+  "name": "01_stationary_symmetric",
+  "description": "flat mid, symmetric flow, mild mean reversion",
+  "created_by": "replay-format::synthetic",
+  "record_count": 7798,
+  "sha256_hex": "65d37955eb529dfb5aa8b262fb1d91cdbb623d375ed451c35e9c4b3afea8e8c3",
+  "start_ts_ms": 1700000000000,
+  "end_ts_ms": 1700000060000
+}
