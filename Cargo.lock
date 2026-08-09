@@ -663,6 +663,13 @@ dependencies = [
 [[package]]
 name = "execution-model"
 version = "0.1.0"
+dependencies = [
+ "proptest",
+ "replay-format",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.20",
+]
 
 [[package]]
 name = "fastrand"
@@ -1186,7 +1193,6 @@ dependencies = [
  "solana-system-interface",
  "solana-transaction",
  "spl-associated-token-account-interface",
- "strategy-core",
  "tracing",
  "vault-math",
 ]
@@ -1762,6 +1768,16 @@ version = "0.1.0"
 [[package]]
 name = "replay-format"
 version = "0.1.0"
+dependencies = [
+ "hex",
+ "proptest",
+ "rand 0.8.7",
+ "rand_chacha 0.3.1",
+ "serde",
+ "serde_json",
+ "sha2",
+ "thiserror 2.0.20",
+]
 
 [[package]]
 name = "reqwest"
@@ -1835,6 +1851,12 @@ dependencies = [
 [[package]]
 name = "risk-engine"
 version = "0.1.0"
+dependencies = [
+ "doppler-types",
+ "proptest",
+ "shared-types",
+ "vault-math",
+]
 
 [[package]]
 name = "rustc-demangle"
@@ -3440,6 +3462,13 @@ checksum = "6ce2be8dc25455e1f91df71bfa12ad37d7af1092ae736f3a6cd0e37bc7810596"
 [[package]]
 name = "strategy-core"
 version = "0.1.0"
+dependencies = [
+ "doppler-types",
+ "proptest",
+ "risk-engine",
+ "sha2",
+ "shared-types",
+]
 
 [[package]]
 name = "strategy-runner"

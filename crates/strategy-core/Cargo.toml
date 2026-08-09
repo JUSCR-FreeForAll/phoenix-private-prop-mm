@@ -1,7 +1,18 @@
 [package]
 name = "strategy-core"
-version = "0.1.0"
+version.workspace = true
 edition = "2021"
-license = "MIT"
+license.workspace = true
+description = "Pure deterministic v0 inventory-aware market-making strategy (PRD §9). no_std, integer-only: same inputs always produce the same QuoteIntent, so decisions are replayable bit-for-bit."
 
 [dependencies]
+shared-types = { workspace = true }
+doppler-types = { workspace = true }
+risk-engine = { workspace = true }
+sha2 = { workspace = true }
+
+[dev-dependencies]
+proptest = { workspace = true }
+
+[lints]
+workspace = true

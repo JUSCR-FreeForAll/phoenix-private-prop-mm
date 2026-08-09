@@ -1,7 +1,17 @@
 [package]
 name = "risk-engine"
-version = "0.1.0"
+version.workspace = true
 edition = "2021"
-license = "MIT"
+license.workspace = true
+description = "Pre-trade risk checks for quote replacement (PRD §6.5 / §9.10). no_std, integer-only; imported by the on-chain prop-vault program and by strategy-core for sizing."
 
 [dependencies]
+shared-types = { workspace = true }
+doppler-types = { workspace = true }
+vault-math = { workspace = true }
+
+[dev-dependencies]
+proptest = { workspace = true }
+
+[lints]
+workspace = true

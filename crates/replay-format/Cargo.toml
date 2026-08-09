@@ -3,5 +3,19 @@ name = "replay-format"
 version = "0.1.0"
 edition = "2021"
 license = "MIT"
+description = "Deterministic append-only market-event replay schema (JSONL + sha256 manifest) and seeded synthetic scenario generators. PRD §11.3, §14.6."
 
 [dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+hex = { workspace = true }
+thiserror = { workspace = true }
+rand = { workspace = true }
+rand_chacha = { workspace = true }
+
+[dev-dependencies]
+proptest = { workspace = true }
+
+[lints]
+workspace = true

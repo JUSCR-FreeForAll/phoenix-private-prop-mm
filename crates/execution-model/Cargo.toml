@@ -3,5 +3,16 @@ name = "execution-model"
 version = "0.1.0"
 edition = "2021"
 license = "MIT"
+description = "Venue-neutral simulated execution against a replay stream: virtual maker orders with three fill models (optimistic / queue-aware / adversarial) and a virtual account with fees, funding, PnL and markouts. PRD §11.4, §11.5, §14.7."
 
 [dependencies]
+replay-format = { workspace = true }
+serde = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+proptest = { workspace = true }
+serde_json = { workspace = true }
+
+[lints]
+workspace = true

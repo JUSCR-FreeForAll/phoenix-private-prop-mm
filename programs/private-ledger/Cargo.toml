@@ -1,0 +1,24 @@
+[package]
+name = "private-ledger"
+version = { workspace = true }
+edition = { workspace = true }
+license = { workspace = true }
+
+[lib]
+crate-type = ["lib", "cdylib"]
+
+[dependencies]
+pinocchio = { workspace = true }
+five8_const = { workspace = true }
+bytemuck = { workspace = true }
+shared-types = { workspace = true }
+
+[dev-dependencies]
+# Host-side PDA derivation for tests (pinocchio's find_program_address is a
+# syscall stub off-chain). Never part of the SBF build.
+solana-pubkey = { version = "2", features = ["curve25519"] }
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = [
+    'cfg(target_os, values("solana"))',
+] }

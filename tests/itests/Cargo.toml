@@ -10,7 +10,6 @@ shared-types = { workspace = true }
 doppler-types = { workspace = true }
 vault-math = { workspace = true }
 risk-engine = { workspace = true }
-strategy-core = { workspace = true }
 anyhow = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }

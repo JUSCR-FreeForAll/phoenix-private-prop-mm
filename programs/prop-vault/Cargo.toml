@@ -1,0 +1,25 @@
+[package]
+name = "prop-vault"
+version = { workspace = true }
+edition = { workspace = true }
+license = { workspace = true }
+
+[lib]
+crate-type = ["lib", "cdylib"]
+
+[dependencies]
+pinocchio = { workspace = true }
+five8_const = { workspace = true }
+bytemuck = { workspace = true }
+phoenix-rise-ix = { workspace = true }
+shared-types = { workspace = true }
+doppler-types = { workspace = true }
+risk-engine = { workspace = true }
+vault-math = { workspace = true }
+
+[dev-dependencies]
+solana-pubkey = { version = "~3.0", features = ["curve25519"] }
+
+[lints.rust.unexpected_cfgs]
+check-cfg = ['cfg(target_os, values("solana"))']
+level = "allow"
