@@ -1,0 +1,26 @@
+addon "svm" {
+    rpc_api_url = input.rpc_api_url
+    network_id  = input.network_id
+}
+
+signer "payer" "svm::secret_key" {
+    keypair_json = "../fixtures/keys/payer.json"
+}
+
+// Deploy the three local programs at their fixed test addresses. The Phoenix
+// protocol programs (mainnet ELFs, hash-pinned) are installed by the
+// integration harness / surfpool cheatcodes, not by this runbook.
+action "setup" "svm::setup_surfnet" {
+    deploy_program {
+        program_id  = "CBcZthchNws8GsQotgTQMCKeXeFS5fpZMKWq4GAfmDf3"
+        binary_path = "../programs/target/deploy/prop_vault.so"
+    }
+    deploy_program {
+        program_id  = "5yzn86FmDn7f3RtMrf4LxT3ok4E8GysPKS4ne9DagsgQ"
+        binary_path = "../programs/target/deploy/private_ledger.so"
+    }
+    deploy_program {
+        program_id  = "6YZi3A4qs4sM7MppJmpRHUPUHcQ48SzquBZnQaecovag"
+        binary_path = "../programs/target/deploy/mm_oracle.so"
+    }
+}

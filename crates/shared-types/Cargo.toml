@@ -1,0 +1,17 @@
+[package]
+name = "shared-types"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Wire formats and on-chain account layouts shared between programs, services, and tests. no_std + POD so the pinocchio programs and host tooling read identical bytes."
+
+[dependencies]
+bytemuck = { version = "1.21", features = ["derive", "min_const_generics"] }
+
+[features]
+default = []
+std = []
+
+[lints.rust.unexpected_cfgs]
+check-cfg = ['cfg(target_os, values("solana"))']
+level = "warn"

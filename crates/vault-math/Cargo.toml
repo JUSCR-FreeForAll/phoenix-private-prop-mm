@@ -1,0 +1,11 @@
+[package]
+name = "vault-math"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Fixed-point NAV/share/epoch accounting used by the prop-vault program and the off-chain keepers. no_std, integer-only."
+
+[dependencies]
+
+[dev-dependencies]
+proptest = "1"

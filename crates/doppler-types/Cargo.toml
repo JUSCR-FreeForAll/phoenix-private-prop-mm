@@ -1,0 +1,12 @@
+[package]
+name = "doppler-types"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "MmOraclePayload layout for the Doppler-based index feed plus the on-chain validity guard. no_std; shared by the oracle program, prop-vault, publisher, and strategy."
+
+[dependencies]
+bytemuck = { version = "1.21", features = ["derive"] }
+
+[dev-dependencies]
+proptest = "1"

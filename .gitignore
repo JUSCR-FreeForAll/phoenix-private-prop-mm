@@ -1,0 +1,18 @@
+target/
+programs/target/
+node_modules/
+*.log
+.DS_Store
+
+# Mainnet program ELFs are fetched, not committed (see MANIFEST.sha256 +
+# scripts/fetch-phoenix-programs.sh). Integrity is pinned by the manifest.
+fixtures/programs-cache/*.so
+
+# Raw market recordings never live in the public repo (private infra only).
+recordings/
+*.recording.jsonl
+
+# Local surfpool state
+.surfpool/
+txtx/
+proptest-regressions/

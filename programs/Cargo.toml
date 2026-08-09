@@ -1,0 +1,27 @@
+# SBF program workspace — separate from the host workspace so the on-chain
+# dependency graph (pinocchio 0.9.2, matching phoenix-rise-ix's `cpi` feature)
+# stays isolated from host tooling. Build with scripts/build-programs.sh
+# (cargo-build-sbf 4.1.0 / platform-tools v1.54 / rustc 1.89).
+[workspace]
+resolver = "2"
+members = ["prop-vault", "private-ledger", "mm-oracle"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[workspace.dependencies]
+pinocchio = "0.9.2"
+five8_const = "0.1"
+bytemuck = { version = "1.21", features = ["derive", "min_const_generics"] }
+phoenix-rise-ix = { git = "https://github.com/Ellipsis-Labs/rise-public", rev = "38cc64a9cd7b7301639cf2df30b53e8a3747b723", features = ["cpi", "accounts"] }
+shared-types = { path = "../crates/shared-types" }
+doppler-types = { path = "../crates/doppler-types" }
+risk-engine = { path = "../crates/risk-engine" }
+vault-math = { path = "../crates/vault-math" }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1

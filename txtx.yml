@@ -1,0 +1,11 @@
+---
+name: phoenix-private-prop-mm
+id: phoenix-private-prop-mm
+runbooks:
+  - name: deployment
+    id: deployment
+    description: Deploy prop-vault, private-ledger, and mm-oracle to the local surfnet
+    location: runbooks/deployment.tx
+environments:
+  localnet:
+    rpc_url: http://127.0.0.1:8899

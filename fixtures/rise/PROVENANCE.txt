@@ -1,0 +1,3 @@
+Provenance: Ellipsis-Labs/rise-public @ 38cc64a9cd7b7301639cf2df30b53e8a3747b723 (MIT).
+File: rust/litesvm-test/test-fixtures/default-localnet.json, copied verbatim.
+Used to bootstrap a deterministic Phoenix Perps localnet in Surfpool tests.
