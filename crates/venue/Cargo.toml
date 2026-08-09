@@ -1,0 +1,10 @@
+[package]
+name = "venue"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "ExecutionVenue abstraction (PRD §11.1). The strategy never learns which venue it runs against. There is intentionally NO LivePhoenix implementation anywhere in this workspace."
+
+[dependencies]
+thiserror = { workspace = true }
+serde = { workspace = true }

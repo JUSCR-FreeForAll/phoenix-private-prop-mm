@@ -1,0 +1,18 @@
+# Vendored copy of the upstream `doppler` building-blocks crate.
+# See PROVENANCE.md for origin, commit, license and the list of local patches.
+[package]
+name = "doppler"
+description = "Doppler building blocks (vendored copy with TEST-ONLY patches; see PROVENANCE.md)."
+repository = "https://github.com/blueshift-gg/doppler"
+license-file = "LICENSE"
+edition = "2021"
+version = "0.1.0"
+
+[features]
+default = []
+std = []
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = [
+    'cfg(target_os, values("solana"))',
+] }

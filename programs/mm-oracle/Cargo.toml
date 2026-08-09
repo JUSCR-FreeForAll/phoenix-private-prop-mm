@@ -1,0 +1,18 @@
+[package]
+name = "mm-oracle"
+version = { workspace = true }
+edition = { workspace = true }
+license = { workspace = true }
+
+[lib]
+crate-type = ["lib", "cdylib"]
+
+[dependencies]
+doppler = { path = "vendor/doppler" }
+doppler-types = { workspace = true }
+five8_const = { workspace = true }
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = [
+    'cfg(target_os, values("solana"))',
+] }
