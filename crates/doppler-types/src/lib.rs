@@ -42,7 +42,7 @@ impl MmOraclePayload {
 
 const _: () = {
     assert!(MmOraclePayload::LEN == 32);
-    assert!(MmOraclePayload::LEN % 8 == 0);
+    assert!(MmOraclePayload::LEN.is_multiple_of(8));
 };
 
 /// `Oracle<MmOraclePayload>` as stored in the feed account: 40 bytes.

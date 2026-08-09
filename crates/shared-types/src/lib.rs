@@ -35,10 +35,8 @@ pub fn u128_to_le(v: u128) -> U128Le {
 
 /// Share amounts are integers scaled by this (1 share == 1e6 raw units).
 pub const SHARE_SCALE: u64 = 1_000_000;
-/// Virtual shares/assets guard the first-depositor share-price attack
-/// (ERC-4626-style offset). See `vault-math`.
-pub const VIRTUAL_SHARES: u128 = 1_000_000;
-pub const VIRTUAL_ASSETS_E6: u128 = 1_000_000;
+// NOTE: the ERC-4626-style virtual share/asset offsets live in `vault-math`
+// (single source of truth); they are deliberately not duplicated here.
 /// Minimum deposit (1 USDC) and minimum initial seed (100 USDC).
 pub const MIN_DEPOSIT_E6: u64 = 1_000_000;
 pub const MIN_INITIAL_SEED_E6: u64 = 100_000_000;
@@ -760,12 +758,12 @@ pub struct MarkWithdrawalIncludedArgs {
 const _: () = {
     assert!(RiskConfig::LEN == 32);
     assert!(QuoteProposal::LEN == 128);
-    assert!(VaultConfig::LEN % 8 == 0);
-    assert!(EpochState::LEN % 8 == 0);
-    assert!(SettlementBatch::LEN % 8 == 0);
-    assert!(PrivateInvestorReceipt::LEN % 8 == 0);
-    assert!(PrivateDepositIntent::LEN % 8 == 0);
-    assert!(LedgerConfig::LEN % 8 == 0);
+    assert!(VaultConfig::LEN.is_multiple_of(8));
+    assert!(EpochState::LEN.is_multiple_of(8));
+    assert!(SettlementBatch::LEN.is_multiple_of(8));
+    assert!(PrivateInvestorReceipt::LEN.is_multiple_of(8));
+    assert!(PrivateDepositIntent::LEN.is_multiple_of(8));
+    assert!(LedgerConfig::LEN.is_multiple_of(8));
 };
 
 #[cfg(test)]

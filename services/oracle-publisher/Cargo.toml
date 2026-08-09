@@ -3,5 +3,31 @@ name = "oracle-publisher"
 version = "0.1.0"
 edition = "2021"
 license = "MIT"
+description = "mm-oracle feed publisher: creates seed-derived feed accounts and publishes robust-median MmOraclePayload updates (PRD §8.3, §11.6)."
 
+# Key isolation (PRD §11.6): this binary signs with the publisher keypair, so
+# it must never link strategy, risk, venue, or settlement code. Keep this
+# dependency list minimal — enforced by the `no_strategy_or_settlement_deps`
+# unit test in src/main.rs.
 [dependencies]
+doppler-types = { workspace = true }
+
+anyhow = { workspace = true }
+clap = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+
+solana-pubkey = { workspace = true, features = ["sha2"] }
+solana-keypair = { workspace = true }
+solana-signer = { workspace = true }
+solana-instruction = { workspace = true }
+solana-transaction = { workspace = true, features = ["bincode"] }
+solana-rpc-client = { workspace = true }
+solana-commitment-config = { workspace = true }
+solana-system-interface = { workspace = true, features = ["bincode"] }
+
+[lints]
+workspace = true
