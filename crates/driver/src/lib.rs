@@ -12,10 +12,7 @@
 use execution_model::{BookState, Fill, FillModelKind, Side as SimSide, SimConfig, Simulator};
 use replay_format::{ReplayEvent, ReplayRecord};
 use serde::{Deserialize, Serialize};
-use strategy_core::{
-    decide, record_markout, state_hash, Decision, DecisionAction, MarketSnapshot, StrategyParams,
-    StrategyState, VaultRiskSnapshot,
-};
+use strategy_core::{DecisionAction, MarketSnapshot, StrategyParams, VaultRiskSnapshot};
 use venue::{ExecutionVenue, OrderId, OrderIntent, Side as VenueSide};
 
 pub mod policy;
@@ -487,19 +484,4 @@ pub fn full_v0_params(tick_size_e6: u64, divisor: u64) -> StrategyParams {
     p.tick_size_e6 = tick_size_e6;
     p.lot_notional_divisor = divisor;
     p
-}
-
-#[allow(dead_code)]
-fn _assert_traits(
-    d: &Decision,
-    s: &StrategyState,
-    p: &StrategyParams,
-    m: &MarketSnapshot,
-    r: &VaultRiskSnapshot,
-) {
-    // Compile-time confirmation the strategy-core API stays reachable.
-    let _ = (d, s, p, m, r);
-    let _ = decide;
-    let _ = record_markout;
-    let _ = state_hash;
 }
