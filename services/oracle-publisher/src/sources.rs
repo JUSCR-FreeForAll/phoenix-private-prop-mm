@@ -76,9 +76,9 @@ impl Source {
                 Ok(Self::Static { price_e6 })
             }
             "jitter" => {
-                let (base, bps) = rest
-                    .split_once(':')
-                    .with_context(|| format!("jitter spec `{spec}`: expected jitter:<price_e6>:<bps>"))?;
+                let (base, bps) = rest.split_once(':').with_context(|| {
+                    format!("jitter spec `{spec}`: expected jitter:<price_e6>:<bps>")
+                })?;
                 Ok(Self::Jitter {
                     base_e6: base
                         .parse()
@@ -313,11 +313,7 @@ mod tests {
     #[test]
     fn aggregate_tight_sources_not_degraded() {
         // 20 bps of 150 USDC is 0.30 USDC; keep dispersion below 50 bps.
-        let a = aggregate(
-            &[obs(150_000_000), obs(150_300_000), obs(149_900_000)],
-            3,
-        )
-        .unwrap();
+        let a = aggregate(&[obs(150_000_000), obs(150_300_000), obs(149_900_000)], 3).unwrap();
         assert_eq!(a.price_e6, 150_000_000);
         assert_eq!(a.confidence_e6, 300_000);
         assert_eq!(a.status_flags, 0);

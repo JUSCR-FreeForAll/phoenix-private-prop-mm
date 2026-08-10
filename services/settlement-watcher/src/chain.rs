@@ -40,7 +40,8 @@ pub trait ChainReader {
 
     /// All accounts owned by `program` whose data length is exactly
     /// `data_len` (`getProgramAccounts` with a dataSize filter).
-    fn program_accounts(&self, program: &Pubkey, data_len: usize) -> Result<Vec<(Pubkey, Vec<u8>)>>;
+    fn program_accounts(&self, program: &Pubkey, data_len: usize)
+        -> Result<Vec<(Pubkey, Vec<u8>)>>;
 
     /// Signatures of successful transactions mentioning `address`,
     /// newest-first, stopping (exclusive) at `until` when given.
@@ -94,7 +95,11 @@ impl ChainReader for RpcChain {
         }))
     }
 
-    fn program_accounts(&self, program: &Pubkey, data_len: usize) -> Result<Vec<(Pubkey, Vec<u8>)>> {
+    fn program_accounts(
+        &self,
+        program: &Pubkey,
+        data_len: usize,
+    ) -> Result<Vec<(Pubkey, Vec<u8>)>> {
         // Raw request so the dataSize filter + base64 encoding do not pull in
         // extra client-side account-decoder dependencies.
         let params = json!([
@@ -170,7 +175,11 @@ impl ChainReader for RpcChain {
 
         let mut keys: Vec<String> = Vec::new();
         if let Some(static_keys) = tx["transaction"]["message"]["accountKeys"].as_array() {
-            keys.extend(static_keys.iter().filter_map(|k| k.as_str().map(String::from)));
+            keys.extend(
+                static_keys
+                    .iter()
+                    .filter_map(|k| k.as_str().map(String::from)),
+            );
         }
         for side in ["writable", "readonly"] {
             if let Some(loaded) = meta["loadedAddresses"][side].as_array() {

@@ -27,8 +27,7 @@ use shared_types::{
 
 use crate::{
     error::LedgerError,
-    pda,
-    read_args,
+    pda, read_args,
     transition::{allowed, intent_allowed},
 };
 
@@ -62,8 +61,7 @@ fn check_owned_kind(acc: &AccountInfo, kind: AccountKind) -> Result<(), ProgramE
 
 #[inline]
 fn load<T: bytemuck::Pod>(data: &[u8]) -> Result<&T, ProgramError> {
-    bytemuck::try_from_bytes(data)
-        .map_err(|_| ProgramError::from(LedgerError::InvalidAccountData))
+    bytemuck::try_from_bytes(data).map_err(|_| ProgramError::from(LedgerError::InvalidAccountData))
 }
 
 #[inline]
@@ -265,8 +263,10 @@ pub fn create_deposit_intent(accounts: &[AccountInfo], arg_data: &[u8]) -> Progr
     // client_ref_id) — the create CPI failing on an existing account is the
     // replay guard; the explicit check gives a clean error code. ---
     let client_ref_le = args.client_ref_id.to_le_bytes();
-    let (intent_pda, intent_bump) =
-        find_program_address(&pda::intent_seeds(&args.receipt_id, &client_ref_le), &pda::ID);
+    let (intent_pda, intent_bump) = find_program_address(
+        &pda::intent_seeds(&args.receipt_id, &client_ref_le),
+        &pda::ID,
+    );
     if &intent_pda != intent_acc.key() {
         return Err(LedgerError::InvalidPda.into());
     }

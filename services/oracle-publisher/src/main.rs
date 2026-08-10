@@ -165,7 +165,8 @@ async fn create_feed(args: &CreateFeedArgs) -> Result<()> {
     let publisher = load_keypair(&args.publisher_keypair)?;
     let publisher_pk = publisher.pubkey();
     let feed = derive_feed(&publisher_pk, &args.seed)?;
-    let client = RpcClient::new_with_commitment(args.rpc_url.clone(), CommitmentConfig::confirmed());
+    let client =
+        RpcClient::new_with_commitment(args.rpc_url.clone(), CommitmentConfig::confirmed());
 
     let existing = with_retries("getAccountInfo(feed)", || {
         let client = &client;
@@ -251,7 +252,8 @@ async fn publish(args: &PublishArgs) -> Result<()> {
     let publisher_pk = publisher.pubkey();
     let feed = derive_feed(&publisher_pk, &args.seed)?;
     let sources = Source::parse_list(&args.source)?;
-    let client = RpcClient::new_with_commitment(args.rpc_url.clone(), CommitmentConfig::confirmed());
+    let client =
+        RpcClient::new_with_commitment(args.rpc_url.clone(), CommitmentConfig::confirmed());
     tracing::info!(
         publisher = %publisher_pk,
         %feed,

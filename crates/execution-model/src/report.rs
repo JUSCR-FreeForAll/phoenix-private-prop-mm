@@ -72,10 +72,7 @@ impl MarkoutReport {
                 ..MarkoutHorizonStats::default()
             };
             for record in &account.markouts {
-                let Some(sample) = record
-                    .samples
-                    .iter()
-                    .find(|s| s.horizon_ms == horizon_ms)
+                let Some(sample) = record.samples.iter().find(|s| s.horizon_ms == horizon_ms)
                 else {
                     continue;
                 };

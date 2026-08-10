@@ -26,8 +26,7 @@ use shared_types::PropVaultInstruction;
 use crate::error::PropVaultError;
 
 /// Program id: `CBcZthchNws8GsQotgTQMCKeXeFS5fpZMKWq4GAfmDf3`.
-pub const ID: Pubkey =
-    five8_const::decode_32_const("CBcZthchNws8GsQotgTQMCKeXeFS5fpZMKWq4GAfmDf3");
+pub const ID: Pubkey = five8_const::decode_32_const("CBcZthchNws8GsQotgTQMCKeXeFS5fpZMKWq4GAfmDf3");
 
 program_entrypoint!(process_instruction);
 default_allocator!();

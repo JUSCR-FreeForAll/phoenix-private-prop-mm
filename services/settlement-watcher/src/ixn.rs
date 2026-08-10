@@ -7,8 +7,8 @@
 
 use bytemuck::Pod;
 use shared_types::{
-    ActivateSharesArgs, ConfirmPaymentArgs, CreateBatchArgs, OpenEpochArgs, PropVaultInstruction,
-    PrivateLedgerInstruction, SettleBatchArgs, SettlementKind,
+    ActivateSharesArgs, ConfirmPaymentArgs, CreateBatchArgs, OpenEpochArgs,
+    PrivateLedgerInstruction, PropVaultInstruction, SettleBatchArgs, SettlementKind,
 };
 use solana_instruction::{AccountMeta, Instruction};
 use solana_pubkey::Pubkey;

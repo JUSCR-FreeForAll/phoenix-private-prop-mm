@@ -176,14 +176,26 @@ fn funding_longs_pay_positive_rate() {
     // Negative rate: longs receive.
     seq += 1;
     ts += 100;
-    s.on_event(&rec(seq, ts, ReplayEvent::Funding { rate_e9: -1_000_000 }));
+    s.on_event(&rec(
+        seq,
+        ts,
+        ReplayEvent::Funding {
+            rate_e9: -1_000_000,
+        },
+    ));
     assert_eq!(s.account().funding_pnl_e6, 0);
 
     // Short inventory pays negative rate.
     fill_ask(&mut s, &mut seq, &mut ts, 150_000_000, 200); // flip to -100
     seq += 1;
     ts += 100;
-    s.on_event(&rec(seq, ts, ReplayEvent::Funding { rate_e9: -1_000_000 }));
+    s.on_event(&rec(
+        seq,
+        ts,
+        ReplayEvent::Funding {
+            rate_e9: -1_000_000,
+        },
+    ));
     assert_eq!(s.account().funding_pnl_e6, -150_000);
 }
 
@@ -225,9 +237,6 @@ fn half_life_and_time_in_market() {
     ts += 200;
     fill_ask(&mut s, &mut seq, &mut ts, 100_500_000, 10); // |inv| 10 = half
     let half_ts = ts;
-    assert_eq!(
-        s.summary().inventory_half_life_ms,
-        Some(half_ts - peak_ts)
-    );
+    assert_eq!(s.summary().inventory_half_life_ms, Some(half_ts - peak_ts));
     assert!(s.summary().time_in_market_ms > 0);
 }

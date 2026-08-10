@@ -9,7 +9,7 @@
 use std::collections::HashMap;
 use std::path::PathBuf;
 
-use anyhow::{Context, Result, anyhow};
+use anyhow::{anyhow, Context, Result};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 use solana_instruction::{AccountMeta, Instruction};
@@ -17,7 +17,7 @@ use solana_keypair::Keypair;
 use solana_pubkey::Pubkey;
 use solana_signer::Signer;
 
-use crate::surfnet::{Surfnet, TxOutcome, decode_b64, repo_root};
+use crate::surfnet::{decode_b64, repo_root, Surfnet, TxOutcome};
 
 pub const SPL_TOKEN_ID: &str = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
 
@@ -194,7 +194,11 @@ impl RiseFixture {
             })
             .collect();
         let data = decode_b64(ix["dataBase64"].as_str().unwrap())?;
-        Ok(Instruction { program_id, accounts, data })
+        Ok(Instruction {
+            program_id,
+            accounts,
+            data,
+        })
     }
 
     /// Look up an instruction template by (transaction, instruction) name in
@@ -227,11 +231,8 @@ impl RiseFixture {
         ix: Instruction,
         fee_payer_seed: &str,
     ) -> Result<TxOutcome> {
-        let by_pubkey: HashMap<Pubkey, &Keypair> = self
-            .signers
-            .values()
-            .map(|k| (k.pubkey(), k))
-            .collect();
+        let by_pubkey: HashMap<Pubkey, &Keypair> =
+            self.signers.values().map(|k| (k.pubkey(), k)).collect();
         let payer = self
             .signers
             .get(fee_payer_seed)
@@ -269,7 +270,11 @@ impl RiseFixture {
                 .iter()
                 .map(|s| s.as_str().unwrap())
                 .collect();
-            let fee_payer = if seeds.contains(&"payer") { "payer" } else { seeds[0] };
+            let fee_payer = if seeds.contains(&"payer") {
+                "payer"
+            } else {
+                seeds[0]
+            };
             for ix_json in t["instructions"].as_array().unwrap() {
                 let ix_name = ix_json["name"].as_str().unwrap();
                 let ix = Self::decode_ix(ix_json)?;
@@ -349,7 +354,12 @@ impl RiseFixture {
             "orderbookPlaceLevels",
             &format!("place{}MakerLevels", symbol.to_ascii_uppercase()),
         )?;
-        self.send_fixture_ix(surf, &format!("place-{symbol}-levels"), ix, "orderbook-trader")?;
+        self.send_fixture_ix(
+            surf,
+            &format!("place-{symbol}-levels"),
+            ix,
+            "orderbook-trader",
+        )?;
         Ok(())
     }
 
@@ -359,7 +369,12 @@ impl RiseFixture {
             "orderbookCancelLevels",
             &format!("cancel{}MakerLevels", symbol.to_ascii_uppercase()),
         )?;
-        self.send_fixture_ix(surf, &format!("cancel-{symbol}-levels"), ix, "orderbook-trader")?;
+        self.send_fixture_ix(
+            surf,
+            &format!("cancel-{symbol}-levels"),
+            ix,
+            "orderbook-trader",
+        )?;
         Ok(())
     }
 
@@ -408,8 +423,13 @@ impl RiseFixture {
             ],
             data,
         };
-        surf.send_ixs("create-token-account", self.payer(), &[&acct], &[create, init])?
-            .assert_ok();
+        surf.send_ixs(
+            "create-token-account",
+            self.payer(),
+            &[&acct],
+            &[create, init],
+        )?
+        .assert_ok();
         Ok(acct.pubkey())
     }
 

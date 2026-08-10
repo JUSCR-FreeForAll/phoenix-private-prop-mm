@@ -16,7 +16,13 @@ fn main() -> Result<()> {
     let ob0 = vault::read_orderbook(&env.surf, &ctx.keys.orderbook)?;
     println!("order_sequence before quote: {}", ob0.order_sequence);
     let out = env.quote(
-        &ctx.keys, 150_000_000, 149_000_000, 30, 149_600_000, 30, QuoteMode::AskOnly,
+        &ctx.keys,
+        150_000_000,
+        149_000_000,
+        30,
+        149_600_000,
+        30,
+        QuoteMode::AskOnly,
     )?;
     println!("quote err={:?}", out.err);
     let ob1 = vault::read_orderbook(&env.surf, &ctx.keys.orderbook)?;
@@ -26,7 +32,9 @@ fn main() -> Result<()> {
     let t_before = vault::read_trader(&env.surf, &taker.trader_account)?;
     println!("taker0 positions before: {:?}", t_before.positions);
 
-    let out = env.fix.taker_market_order(&env.surf, "taker0", "SOL", true, 30)?;
+    let out = env
+        .fix
+        .taker_market_order(&env.surf, "taker0", "SOL", true, 30)?;
     println!("taker err={:?}", out.err);
     for l in &out.logs {
         println!("  {l}");

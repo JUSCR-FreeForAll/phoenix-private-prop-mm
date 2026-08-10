@@ -1,7 +1,7 @@
 //! private-ledger instruction builders + readers
 //! (docs/reference/private-ledger-abi.md).
 
-use anyhow::{Result, anyhow};
+use anyhow::{anyhow, Result};
 use bytemuck::Zeroable;
 use shared_types::{
     ActivateSharesArgs, ConfirmPaymentArgs, CreateDepositIntentArgs, LedgerConfig,

@@ -9,9 +9,9 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result};
 use clap::{Parser, Subcommand};
-use driver::{Driver, PolicyKind, make_policy};
+use driver::{make_policy, Driver, PolicyKind};
 use execution_model::{FillModelKind, MarkoutReport, SimConfig};
-use replay_format::{RecordingReader, ReplayRecord, synthetic};
+use replay_format::{synthetic, RecordingReader, ReplayRecord};
 use serde::{Deserialize, Serialize};
 
 /// Scenario tick/lot wiring matches the synthetic SOL-PERP-like generator.
@@ -103,8 +103,7 @@ fn stress_windows(records: &[ReplayRecord]) -> Vec<(i64, i64)> {
         if let replay_format::ReplayEvent::Index { price_e6, .. } = &r.event {
             if let Some(prev) = last_index {
                 if prev > 0 {
-                    let bps = (i128::from(*price_e6) - i128::from(prev)).unsigned_abs()
-                        * 10_000
+                    let bps = (i128::from(*price_e6) - i128::from(prev)).unsigned_abs() * 10_000
                         / u128::from(prev);
                     if bps > 25 {
                         out.push((r.ts_ms, r.ts_ms + 2_000));
@@ -168,9 +167,10 @@ fn load_recording(path: &Path) -> Result<(Vec<ReplayRecord>, String)> {
 }
 
 fn ensure_fixtures(dir: &Path) -> Result<()> {
-    let missing = synthetic::Scenario::ALL
-        .iter()
-        .any(|s| !dir.join(format!("{:02}_{}.jsonl", s.id(), s.name())).exists());
+    let missing = synthetic::Scenario::ALL.iter().any(|s| {
+        !dir.join(format!("{:02}_{}.jsonl", s.id(), s.name()))
+            .exists()
+    });
     if missing {
         std::fs::create_dir_all(dir)?;
         eprintln!(
@@ -215,8 +215,12 @@ fn main() -> Result<()> {
                         FillModelKind::Adversarial,
                     ] {
                         let res = run_one(scenario.name(), &sha, &records, policy, model);
-                        let key =
-                            format!("{}/{}/{}", scenario.name(), policy.name(), model_name(model));
+                        let key = format!(
+                            "{}/{}/{}",
+                            scenario.name(),
+                            policy.name(),
+                            model_name(model)
+                        );
                         matrix.insert(key, res);
                     }
                 }
@@ -313,13 +317,25 @@ fn markout_at(r: &RunResult, horizon_ms: i64) -> f64 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use replay_format::synthetic::{GenParams, Scenario, generate};
+    use replay_format::synthetic::{generate, GenParams, Scenario};
 
     #[test]
     fn matrix_run_is_deterministic() {
         let recs = generate(Scenario::StationarySymmetric, 1, 60, &GenParams::default());
-        let a = run_one("s", "x", &recs, PolicyKind::FullV0, FillModelKind::Adversarial);
-        let b = run_one("s", "x", &recs, PolicyKind::FullV0, FillModelKind::Adversarial);
+        let a = run_one(
+            "s",
+            "x",
+            &recs,
+            PolicyKind::FullV0,
+            FillModelKind::Adversarial,
+        );
+        let b = run_one(
+            "s",
+            "x",
+            &recs,
+            PolicyKind::FullV0,
+            FillModelKind::Adversarial,
+        );
         assert_eq!(
             serde_json::to_string(&a).unwrap(),
             serde_json::to_string(&b).unwrap()
@@ -329,12 +345,36 @@ mod tests {
     #[test]
     fn baseline_and_full_both_act_and_models_dominate() {
         let recs = generate(Scenario::StationarySymmetric, 2, 120, &GenParams::default());
-        let base = run_one("s", "x", &recs, PolicyKind::Symmetric, FillModelKind::QueueAware);
-        let full = run_one("s", "x", &recs, PolicyKind::FullV0, FillModelKind::QueueAware);
+        let base = run_one(
+            "s",
+            "x",
+            &recs,
+            PolicyKind::Symmetric,
+            FillModelKind::QueueAware,
+        );
+        let full = run_one(
+            "s",
+            "x",
+            &recs,
+            PolicyKind::FullV0,
+            FillModelKind::QueueAware,
+        );
         assert!(base.replaces > 0, "baseline never quoted");
         assert!(full.decisions > 0);
-        let adv = run_one("s", "x", &recs, PolicyKind::Symmetric, FillModelKind::Adversarial);
-        let opt = run_one("s", "x", &recs, PolicyKind::Symmetric, FillModelKind::Optimistic);
+        let adv = run_one(
+            "s",
+            "x",
+            &recs,
+            PolicyKind::Symmetric,
+            FillModelKind::Adversarial,
+        );
+        let opt = run_one(
+            "s",
+            "x",
+            &recs,
+            PolicyKind::Symmetric,
+            FillModelKind::Optimistic,
+        );
         assert!(adv.summary.fills <= opt.summary.fills);
     }
 }

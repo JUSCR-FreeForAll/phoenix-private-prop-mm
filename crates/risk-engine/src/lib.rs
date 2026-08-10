@@ -179,7 +179,10 @@ pub fn worst_case_after_fill(
 /// current position` (see crate docs). Negative when the venue is already
 /// under-collateralized.
 pub fn margin_collateral_e6(position: &PositionSnapshot, margin: &MarginParams) -> i128 {
-    let locked_now = bps_of(position.inventory_notional_e6.unsigned_abs(), margin.initial_margin_bps);
+    let locked_now = bps_of(
+        position.inventory_notional_e6.unsigned_abs(),
+        margin.initial_margin_bps,
+    );
     let locked_now = i128::try_from(locked_now).unwrap_or(i128::MAX);
     position.free_collateral_e6.saturating_add(locked_now)
 }
@@ -231,11 +234,8 @@ pub fn margin_capacity_notional_e6(
     if margin.initial_margin_bps == 0 {
         return u128::MAX;
     }
-    let g_max = available
-        .unsigned_abs()
-        .saturating_mul(BPS)
-        / (BPS + u128::from(min_margin_buffer_bps))
-        .max(1);
+    let g_max = available.unsigned_abs().saturating_mul(BPS)
+        / (BPS + u128::from(min_margin_buffer_bps)).max(1);
     let g_max = g_max.saturating_mul(BPS) / u128::from(margin.initial_margin_bps);
     let g_max = i128::try_from(g_max).unwrap_or(i128::MAX);
     let cap = if side_is_bid {
@@ -243,7 +243,11 @@ pub fn margin_capacity_notional_e6(
     } else {
         g_max.saturating_add(position.inventory_notional_e6)
     };
-    if cap <= 0 { 0 } else { cap.unsigned_abs() }
+    if cap <= 0 {
+        0
+    } else {
+        cap.unsigned_abs()
+    }
 }
 
 /// PRD §6.5 idle-liquidity floor: idle USDC held outside the venue must stay
@@ -328,14 +332,22 @@ pub fn check_replace_quote_pair(i: &QuoteCheckInputs) -> Result<(), RiskViolatio
     }
 
     let bid_notional = if wants_bid {
-        order_notional_e6(i.proposal_bid_price_e6, i.proposal_bid_lots, i.lot_notional_divisor)
-            .ok_or(RiskViolation::InvalidInput)?
+        order_notional_e6(
+            i.proposal_bid_price_e6,
+            i.proposal_bid_lots,
+            i.lot_notional_divisor,
+        )
+        .ok_or(RiskViolation::InvalidInput)?
     } else {
         0
     };
     let ask_notional = if wants_ask {
-        order_notional_e6(i.proposal_ask_price_e6, i.proposal_ask_lots, i.lot_notional_divisor)
-            .ok_or(RiskViolation::InvalidInput)?
+        order_notional_e6(
+            i.proposal_ask_price_e6,
+            i.proposal_ask_lots,
+            i.lot_notional_divisor,
+        )
+        .ok_or(RiskViolation::InvalidInput)?
     } else {
         0
     };
@@ -364,9 +376,10 @@ pub fn check_replace_quote_pair(i: &QuoteCheckInputs) -> Result<(), RiskViolatio
 
     // Item 11: net inventory after each one-sided worst-case fill.
     let net_cap = bps_of(i.position.nav_e6, i.risk.max_net_inventory_bps_nav);
-    for (wanted, is_bid, notional) in
-        [(wants_bid, true, bid_notional), (wants_ask, false, ask_notional)]
-    {
+    for (wanted, is_bid, notional) in [
+        (wants_bid, true, bid_notional),
+        (wants_ask, false, ask_notional),
+    ] {
         if !wanted {
             continue;
         }
@@ -377,8 +390,13 @@ pub fn check_replace_quote_pair(i: &QuoteCheckInputs) -> Result<(), RiskViolatio
             return Err(RiskViolation::NetInventory);
         }
         // Item 12: margin buffer after the same worst-case fill.
-        match margin_buffer_ok(i.position, i.margin, i.risk.min_margin_buffer_bps, is_bid, notional)
-        {
+        match margin_buffer_ok(
+            i.position,
+            i.margin,
+            i.risk.min_margin_buffer_bps,
+            is_bid,
+            notional,
+        ) {
             Some(true) => {}
             _ => return Err(RiskViolation::MarginBuffer),
         }
@@ -402,7 +420,10 @@ mod tests {
     const DIV: u64 = 1_000;
 
     fn margin() -> MarginParams {
-        MarginParams { initial_margin_bps: 500, maintenance_margin_bps: 300 }
+        MarginParams {
+            initial_margin_bps: 500,
+            maintenance_margin_bps: 300,
+        }
     }
 
     fn flat_position() -> PositionSnapshot {
@@ -462,7 +483,10 @@ mod tests {
         let mut i = inputs(&p, &r, &m);
         // cap = 100 bps of $1M = $10k; 70 base * $150 = $10.5k
         i.proposal_bid_lots = 70_000;
-        assert_eq!(check_replace_quote_pair(&i), Err(RiskViolation::PerOrderNotional));
+        assert_eq!(
+            check_replace_quote_pair(&i),
+            Err(RiskViolation::PerOrderNotional)
+        );
     }
 
     #[test]
@@ -475,7 +499,10 @@ mod tests {
         r.max_net_inventory_bps_nav = 10_000; // isolate the gross check
         let m = margin();
         let i = inputs(&p, &r, &m);
-        assert_eq!(check_replace_quote_pair(&i), Err(RiskViolation::GrossNotional));
+        assert_eq!(
+            check_replace_quote_pair(&i),
+            Err(RiskViolation::GrossNotional)
+        );
     }
 
     #[test]
@@ -486,7 +513,10 @@ mod tests {
         let r = RiskConfig::research_defaults();
         let m = margin();
         let i = inputs(&p, &r, &m);
-        assert_eq!(check_replace_quote_pair(&i), Err(RiskViolation::NetInventory));
+        assert_eq!(
+            check_replace_quote_pair(&i),
+            Err(RiskViolation::NetInventory)
+        );
     }
 
     #[test]
@@ -497,7 +527,10 @@ mod tests {
         let r = RiskConfig::research_defaults();
         let m = margin();
         let i = inputs(&p, &r, &m);
-        assert_eq!(check_replace_quote_pair(&i), Err(RiskViolation::MarginBuffer));
+        assert_eq!(
+            check_replace_quote_pair(&i),
+            Err(RiskViolation::MarginBuffer)
+        );
     }
 
     #[test]
@@ -515,7 +548,10 @@ mod tests {
     #[test]
     fn idle_liquidity_violation() {
         // 1000 bps of $1M = $100k floor.
-        assert_eq!(check_idle_liquidity(99_999_999_999, NAV, 1_000), Err(RiskViolation::IdleLiquidity));
+        assert_eq!(
+            check_idle_liquidity(99_999_999_999, NAV, 1_000),
+            Err(RiskViolation::IdleLiquidity)
+        );
         assert_eq!(check_idle_liquidity(100_000_000_000, NAV, 1_000), Ok(()));
     }
 
@@ -526,7 +562,10 @@ mod tests {
         let m = margin();
         let mut i = inputs(&p, &r, &m);
         i.proposal_bid_price_e6 = i.proposal_ask_price_e6;
-        assert_eq!(check_replace_quote_pair(&i), Err(RiskViolation::CrossedQuote));
+        assert_eq!(
+            check_replace_quote_pair(&i),
+            Err(RiskViolation::CrossedQuote)
+        );
         // One-sided proposals cannot cross.
         i.mode = QuoteMode::BidOnly;
         assert_eq!(check_replace_quote_pair(&i), Ok(()));
@@ -552,14 +591,23 @@ mod tests {
         let m = margin();
         let mut i = inputs(&p, &r, &m);
         i.proposal_bid_price_e6 = PX - PX / 50; // 200 bps below
-        assert_eq!(check_replace_quote_pair(&i), Err(RiskViolation::PriceOutOfBand));
+        assert_eq!(
+            check_replace_quote_pair(&i),
+            Err(RiskViolation::PriceOutOfBand)
+        );
         let mut i = inputs(&p, &r, &m);
         i.proposal_ask_price_e6 = PX + PX / 50;
-        assert_eq!(check_replace_quote_pair(&i), Err(RiskViolation::PriceOutOfBand));
+        assert_eq!(
+            check_replace_quote_pair(&i),
+            Err(RiskViolation::PriceOutOfBand)
+        );
         let mut i = inputs(&p, &r, &m);
         i.mode = QuoteMode::BidOnly;
         i.proposal_bid_price_e6 = 0;
-        assert_eq!(check_replace_quote_pair(&i), Err(RiskViolation::PriceOutOfBand));
+        assert_eq!(
+            check_replace_quote_pair(&i),
+            Err(RiskViolation::PriceOutOfBand)
+        );
     }
 
     #[test]
@@ -569,7 +617,10 @@ mod tests {
         let m = margin();
         let mut i = inputs(&p, &r, &m);
         i.lot_notional_divisor = 0;
-        assert_eq!(check_replace_quote_pair(&i), Err(RiskViolation::InvalidInput));
+        assert_eq!(
+            check_replace_quote_pair(&i),
+            Err(RiskViolation::InvalidInput)
+        );
     }
 
     #[test]

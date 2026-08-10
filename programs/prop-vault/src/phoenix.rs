@@ -70,10 +70,7 @@ impl GlobalConfigKeys {
     }
 
     /// Load from the account, requiring phoenix-program ownership.
-    pub fn load(
-        account: &AccountInfo,
-        phoenix_program: &Pubkey,
-    ) -> Result<Self, ProgramError> {
+    pub fn load(account: &AccountInfo, phoenix_program: &Pubkey) -> Result<Self, ProgramError> {
         if !account.is_owned_by(phoenix_program) {
             return Err(PropVaultError::InvalidPhoenixGlobalConfig.into());
         }
@@ -150,8 +147,12 @@ pub fn split_arena_tail<'a>(
 ) -> Result<(&'a [AccountInfo], &'a [AccountInfo]), ProgramError> {
     let gti_count = arena_group_len(accounts, start, &gc.gti_header, &DISC_GLOBAL_TRADER_INDEX)?;
     let atb_start = start + gti_count;
-    let atb_count =
-        arena_group_len(accounts, atb_start, &gc.atb_header, &DISC_ACTIVE_TRADER_BUFFER)?;
+    let atb_count = arena_group_len(
+        accounts,
+        atb_start,
+        &gc.atb_header,
+        &DISC_ACTIVE_TRADER_BUFFER,
+    )?;
     let end = atb_start + atb_count;
     if accounts.len() != end {
         return Err(PropVaultError::NotEnoughAccounts.into());

@@ -74,7 +74,10 @@ fn e1_flat_inventory_symmetric() {
     // Spread symmetric around the reservation, up to tick rounding.
     let below = d.fair_e6 - q.bid_price_e6;
     let above = q.ask_price_e6 - d.fair_e6;
-    assert!(below.abs_diff(above) <= 2 * TICK, "below={below} above={above}");
+    assert!(
+        below.abs_diff(above) <= 2 * TICK,
+        "below={below} above={above}"
+    );
     // Sizes symmetric in notional, up to one lot per side.
     let bn = notional(q.bid_price_e6, q.bid_lots);
     let an = notional(q.ask_price_e6, q.ask_lots);
@@ -85,16 +88,26 @@ fn e1_flat_inventory_symmetric() {
 
 #[test]
 fn e2_long_inventory_reservation_below_fair() {
-    let (d, _) = decide(&market(IDX), &vault(100_000_000_000), &StrategyState::new(), &params())
-        .unwrap();
+    let (d, _) = decide(
+        &market(IDX),
+        &vault(100_000_000_000),
+        &StrategyState::new(),
+        &params(),
+    )
+    .unwrap();
     assert!(d.reservation_e6 < d.fair_e6);
     assert_eq!(intent(&d).mode, QuoteMode::BothSides);
 }
 
 #[test]
 fn e3_short_inventory_reservation_above_fair() {
-    let (d, _) = decide(&market(IDX), &vault(-100_000_000_000), &StrategyState::new(), &params())
-        .unwrap();
+    let (d, _) = decide(
+        &market(IDX),
+        &vault(-100_000_000_000),
+        &StrategyState::new(),
+        &params(),
+    )
+    .unwrap();
     assert!(d.reservation_e6 > d.fair_e6);
     assert_eq!(intent(&d).mode, QuoteMode::BothSides);
 }
@@ -102,8 +115,13 @@ fn e3_short_inventory_reservation_above_fair() {
 #[test]
 fn e4_soft_limit_size_asymmetry() {
     // Long $160k >= soft cap $150k, below hard cap $250k.
-    let (d, _) = decide(&market(IDX), &vault(160_000_000_000), &StrategyState::new(), &params())
-        .unwrap();
+    let (d, _) = decide(
+        &market(IDX),
+        &vault(160_000_000_000),
+        &StrategyState::new(),
+        &params(),
+    )
+    .unwrap();
     let q = intent(&d);
     assert_eq!(q.mode, QuoteMode::BothSides);
     assert_ne!(d.reasons & REASON_SOFT_INVENTORY, 0);
@@ -150,7 +168,10 @@ fn e6_upside_toxicity_widens_then_removes_ask() {
     let (d, _) = decide(&mkt, &v, &StrategyState::new(), &p).unwrap();
     let q = intent(&d);
     assert_eq!(d.fair_e6, base.fair_e6, "flow must not move fair");
-    assert!(q.ask_price_e6 > qb.ask_price_e6, "ask must widen under upside toxicity");
+    assert!(
+        q.ask_price_e6 > qb.ask_price_e6,
+        "ask must widen under upside toxicity"
+    );
     assert!(q.bid_price_e6 <= qb.bid_price_e6);
     assert!(d.toxicity_e6 > 0);
 
@@ -181,7 +202,10 @@ fn e7_downside_toxicity_widens_then_removes_bid() {
     let (d, _) = decide(&mkt, &v, &StrategyState::new(), &p).unwrap();
     let q = intent(&d);
     assert_eq!(d.fair_e6, base.fair_e6);
-    assert!(q.bid_price_e6 < qb.bid_price_e6, "bid must widen under downside toxicity");
+    assert!(
+        q.bid_price_e6 < qb.bid_price_e6,
+        "bid must widen under downside toxicity"
+    );
     assert!(q.ask_price_e6 >= qb.ask_price_e6);
 
     let mut mkt = market(IDX);
@@ -204,10 +228,18 @@ fn e8_prices_tick_aligned() {
         let (d, _) = decide(&market(IDX), &vault(inv), &StrategyState::new(), &params()).unwrap();
         let q = intent(&d);
         if q.mode.wants_bid() {
-            assert!(q.bid_price_e6.is_multiple_of(TICK), "bid {}", q.bid_price_e6);
+            assert!(
+                q.bid_price_e6.is_multiple_of(TICK),
+                "bid {}",
+                q.bid_price_e6
+            );
         }
         if q.mode.wants_ask() {
-            assert!(q.ask_price_e6.is_multiple_of(TICK), "ask {}", q.ask_price_e6);
+            assert!(
+                q.ask_price_e6.is_multiple_of(TICK),
+                "ask {}",
+                q.ask_price_e6
+            );
         }
     }
 }
@@ -229,10 +261,16 @@ fn e9_never_crossed_and_post_only_vs_book() {
     let (d, _) = decide(&m, &vault(0), &StrategyState::new(), &params()).unwrap();
     let q = intent(&d);
     if q.mode.wants_bid() {
-        assert!(q.bid_price_e6 < m.best_ask_e6, "post-only bid must not cross");
+        assert!(
+            q.bid_price_e6 < m.best_ask_e6,
+            "post-only bid must not cross"
+        );
     }
     if q.mode.wants_ask() {
-        assert!(q.ask_price_e6 > m.best_bid_e6, "post-only ask must not cross");
+        assert!(
+            q.ask_price_e6 > m.best_bid_e6,
+            "post-only ask must not cross"
+        );
     }
     if q.mode == QuoteMode::BothSides {
         assert!(q.bid_price_e6 < q.ask_price_e6);
@@ -294,7 +332,10 @@ fn e12_stale_or_degraded_oracle_cancels() {
     assert_eq!(d2.mode, StrategyMode::Halted);
     assert_ne!(d2.reasons & REASON_STALE_ORACLE, 0);
     assert_eq!(s2.live_quote_mode, LIVE_QUOTE_NONE);
-    assert_eq!(s2.proposal_sequence, s1.proposal_sequence, "no risk increase while stale");
+    assert_eq!(
+        s2.proposal_sequence, s1.proposal_sequence,
+        "no risk increase while stale"
+    );
 
     // Degraded-for-trading flag.
     let mut m3 = market(IDX);

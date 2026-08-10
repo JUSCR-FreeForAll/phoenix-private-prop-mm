@@ -235,7 +235,10 @@ impl StrategyParams {
             funding_penalty_cap_bps_e2: 200,
             max_oracle_age_slots: 25,
             max_oracle_confidence_bps: 50,
-            margin: MarginParams { initial_margin_bps: 500, maintenance_margin_bps: 300 },
+            margin: MarginParams {
+                initial_margin_bps: 500,
+                maintenance_margin_bps: 300,
+            },
             min_margin_buffer_bps: 2_000,
             max_epoch_drawdown_bps: 500,
         }
@@ -507,7 +510,11 @@ pub fn decide(
     }
     let max_age_ms =
         i64::try_from(params.max_oracle_age_slots.saturating_mul(MS_PER_SLOT)).unwrap_or(i64::MAX);
-    if market.now_ts_ms.saturating_sub(market.doppler_publish_ts_ms) > max_age_ms {
+    if market
+        .now_ts_ms
+        .saturating_sub(market.doppler_publish_ts_ms)
+        > max_age_ms
+    {
         oracle_bad |= REASON_STALE_ORACLE;
     }
     if market.doppler_sequence < st.last_oracle_sequence {
@@ -541,12 +548,11 @@ pub fn decide(
         basis_bps = raw_basis.saturating_mul(10_000) / index.max(1);
         let cap = index.saturating_mul(i128::from(params.basis_cap_bps)) / 10_000;
         let clamped = raw_basis.clamp(-cap, cap);
-        fair_i = fair_i
-            .saturating_add(clamped.saturating_mul(i128::from(params.w_basis_e6)) / ONE_E6);
+        fair_i =
+            fair_i.saturating_add(clamped.saturating_mul(i128::from(params.w_basis_e6)) / ONE_E6);
     }
-    let book_ok = market.best_bid_e6 > 0
-        && market.best_ask_e6 > 0
-        && market.best_bid_e6 < market.best_ask_e6;
+    let book_ok =
+        market.best_bid_e6 > 0 && market.best_ask_e6 > 0 && market.best_bid_e6 < market.best_ask_e6;
     let total_best_lots = u128::from(market.best_bid_lots) + u128::from(market.best_ask_lots);
     if book_ok && market.best_bid_lots > 0 && market.best_ask_lots > 0 {
         let micro = u128::from(market.best_bid_e6)
@@ -556,10 +562,12 @@ pub fn decide(
             )
             / total_best_lots;
         let cap = index.saturating_mul(i128::from(params.microprice_cap_bps)) / 10_000;
-        let delta = i128::try_from(micro).unwrap_or(i128::MAX).saturating_sub(index);
+        let delta = i128::try_from(micro)
+            .unwrap_or(i128::MAX)
+            .saturating_sub(index);
         let clamped = delta.clamp(-cap, cap);
-        fair_i = fair_i
-            .saturating_add(clamped.saturating_mul(i128::from(params.w_micro_e6)) / ONE_E6);
+        fair_i =
+            fair_i.saturating_add(clamped.saturating_mul(i128::from(params.w_micro_e6)) / ONE_E6);
     }
     let fair = u64::try_from(fair_i.clamp(1, i128::from(u64::MAX))).unwrap_or(1);
 
@@ -588,11 +596,13 @@ pub fn decide(
     let regime_mult_e6: u64 = if st.ewma_slow_var_e6 == 0 {
         1_000_000
     } else {
-        let ratio = u128::from(st.ewma_fast_var_e6)
-            .saturating_mul(ONE_E6_U)
+        let ratio = u128::from(st.ewma_fast_var_e6).saturating_mul(ONE_E6_U)
             / u128::from(st.ewma_slow_var_e6);
-        u64::try_from(ratio.clamp(ONE_E6_U, u128::from(params.vol_regime_cap_e6.max(1_000_000))))
-            .unwrap_or(1_000_000)
+        u64::try_from(ratio.clamp(
+            ONE_E6_U,
+            u128::from(params.vol_regime_cap_e6.max(1_000_000)),
+        ))
+        .unwrap_or(1_000_000)
     };
 
     // --- 5. Inventory normalization -----------------------------------------
@@ -615,17 +625,15 @@ pub fn decide(
     let hard_cap = bps_u128(nav, params.hard_inventory_bps_nav).max(1);
     let soft_cap = bps_u128(nav, params.soft_inventory_bps_nav);
     let inv = risk.inventory_notional_e6;
-    let q_norm_e6 = clamp_pm_one_e6(
-        inv.saturating_mul(ONE_E6) / i128::try_from(hard_cap).unwrap_or(i128::MAX),
-    );
+    let q_norm_e6 =
+        clamp_pm_one_e6(inv.saturating_mul(ONE_E6) / i128::try_from(hard_cap).unwrap_or(i128::MAX));
     if soft_cap > 0 && inv.unsigned_abs() >= soft_cap {
         reasons |= REASON_SOFT_INVENTORY;
     }
 
     // --- 6. Directional toxicity (§9.9), signed e6 in [-1e6, 1e6] ----------
     let imbalance_e6: i128 = if book_ok && total_best_lots > 0 {
-        (i128::from(market.best_bid_lots) - i128::from(market.best_ask_lots))
-            .saturating_mul(ONE_E6)
+        (i128::from(market.best_bid_lots) - i128::from(market.best_ask_lots)).saturating_mul(ONE_E6)
             / i128::try_from(total_best_lots).unwrap_or(i128::MAX)
     } else {
         0
@@ -656,14 +664,19 @@ pub fn decide(
     let tox_e6 = u32::try_from(tox_signed_e6.unsigned_abs().min(1_000_000)).unwrap_or(1_000_000);
 
     // --- 7. Reservation shift (§9.6) ----------------------------------------
-    let skew_at_limit_px =
-        i128::try_from(bps_u128(u128::from(fair), params.inventory_skew_at_limit_bps))
-            .unwrap_or(i128::MAX);
+    let skew_at_limit_px = i128::try_from(bps_u128(
+        u128::from(fair),
+        params.inventory_skew_at_limit_bps,
+    ))
+    .unwrap_or(i128::MAX);
     let shift = i128::from(q_norm_e6).saturating_mul(skew_at_limit_px) / ONE_E6;
     let shift = shift.saturating_mul(i128::from(regime_mult_e6)) / ONE_E6;
-    let reservation =
-        u64::try_from(i128::from(fair).saturating_sub(shift).clamp(1, i128::from(u64::MAX)))
-            .unwrap_or(1);
+    let reservation = u64::try_from(
+        i128::from(fair)
+            .saturating_sub(shift)
+            .clamp(1, i128::from(u64::MAX)),
+    )
+    .unwrap_or(1);
 
     // --- 8. Mode machine (§9.12 / §9.13) ------------------------------------
     let available = risk_engine::margin_collateral_e6(risk, &params.margin);
@@ -709,7 +722,10 @@ pub fn decide(
         .saturating_add(u64::from(params.min_edge_bps_e2))
         .saturating_add(u64::from(params.tx_buffer_bps_e2))
         .saturating_add(
-            params.vol_multiplier_e6.saturating_mul(u64::from(vol_horizon_bps_e2)) / 1_000_000,
+            params
+                .vol_multiplier_e6
+                .saturating_mul(u64::from(vol_horizon_bps_e2))
+                / 1_000_000,
         )
         .saturating_add(tox_bps_e2 / 2);
     let mut half_bid_e2 = base_half_e2;
@@ -734,12 +750,16 @@ pub fn decide(
         half_ask_e2 = half_ask_e2.saturating_add(funding_bps_e2);
     }
     if mode == StrategyMode::Wide {
-        half_bid_e2 =
-            u64::try_from(u128::from(half_bid_e2).saturating_mul(u128::from(params.wide_spread_mult_e6)) / ONE_E6_U)
-                .unwrap_or(u64::MAX);
-        half_ask_e2 =
-            u64::try_from(u128::from(half_ask_e2).saturating_mul(u128::from(params.wide_spread_mult_e6)) / ONE_E6_U)
-                .unwrap_or(u64::MAX);
+        half_bid_e2 = u64::try_from(
+            u128::from(half_bid_e2).saturating_mul(u128::from(params.wide_spread_mult_e6))
+                / ONE_E6_U,
+        )
+        .unwrap_or(u64::MAX);
+        half_ask_e2 = u64::try_from(
+            u128::from(half_ask_e2).saturating_mul(u128::from(params.wide_spread_mult_e6))
+                / ONE_E6_U,
+        )
+        .unwrap_or(u64::MAX);
     }
     let half_bid_px = u128::from(reservation).saturating_mul(u128::from(half_bid_e2)) / ONE_E6_U;
     let half_ask_px = u128::from(reservation).saturating_mul(u128::from(half_ask_e2)) / ONE_E6_U;
@@ -766,16 +786,14 @@ pub fn decide(
     }
 
     let mut bid_px = floor_tick(
-        u128::try_from(i128::from(reservation).saturating_sub(
-            i128::try_from(half_bid_px).unwrap_or(i128::MAX),
-        ))
+        u128::try_from(
+            i128::from(reservation)
+                .saturating_sub(i128::try_from(half_bid_px).unwrap_or(i128::MAX)),
+        )
         .unwrap_or(0),
         tick,
     );
-    let mut ask_px = ceil_tick(
-        u128::from(reservation).saturating_add(half_ask_px),
-        tick,
-    );
+    let mut ask_px = ceil_tick(u128::from(reservation).saturating_add(half_ask_px), tick);
 
     if want_bid {
         if bid_px > band_hi {
@@ -827,10 +845,10 @@ pub fn decide(
     let base_notional = bps_u128(nav, params.base_order_notional_bps_nav);
     let q_pos = u128::try_from(i128::from(q_norm_e6).max(0)).unwrap_or(0);
     let q_neg = u128::try_from(i128::from(-q_norm_e6).max(0)).unwrap_or(0);
-    let bid_mult_e6 =
-        ONE_E6_U.saturating_sub(q_pos.saturating_mul(u128::from(params.inventory_size_skew_e6)) / ONE_E6_U);
-    let ask_mult_e6 =
-        ONE_E6_U.saturating_sub(q_neg.saturating_mul(u128::from(params.inventory_size_skew_e6)) / ONE_E6_U);
+    let bid_mult_e6 = ONE_E6_U
+        .saturating_sub(q_pos.saturating_mul(u128::from(params.inventory_size_skew_e6)) / ONE_E6_U);
+    let ask_mult_e6 = ONE_E6_U
+        .saturating_sub(q_neg.saturating_mul(u128::from(params.inventory_size_skew_e6)) / ONE_E6_U);
     let hard_cap_i = i128::try_from(hard_cap).unwrap_or(i128::MAX);
 
     let size_side = |is_bid: bool, price: u64| -> u64 {
@@ -856,8 +874,8 @@ pub fn decide(
                 is_bid,
             ));
         }
-        let lots = notional.saturating_mul(u128::from(params.lot_notional_divisor))
-            / u128::from(price);
+        let lots =
+            notional.saturating_mul(u128::from(params.lot_notional_divisor)) / u128::from(price);
         let mut lots = u64::try_from(lots).unwrap_or(u64::MAX);
         if reduce_capped {
             lots = lots.min(risk.inventory_base_lots.unsigned_abs());
@@ -871,7 +889,10 @@ pub fn decide(
             reasons |= REASON_SIZE_EXHAUSTED;
             None
         } else {
-            Some(SideQuote { price_e6: bid_px, lots })
+            Some(SideQuote {
+                price_e6: bid_px,
+                lots,
+            })
         }
     } else {
         None
@@ -882,7 +903,10 @@ pub fn decide(
             reasons |= REASON_SIZE_EXHAUSTED;
             None
         } else {
-            Some(SideQuote { price_e6: ask_px, lots })
+            Some(SideQuote {
+                price_e6: ask_px,
+                lots,
+            })
         }
     } else {
         None
@@ -931,9 +955,8 @@ pub fn decide(
     // --- 12. Reprice hysteresis (§9.11) --------------------------------------
     let age = market.slot.saturating_sub(state.last_quote_slot);
     let half_avg_px = u128::midpoint(half_bid_px, half_ask_px);
-    let threshold = u128::from(tick).max(
-        half_avg_px.saturating_mul(u128::from(params.reprice_threshold_frac_e6)) / ONE_E6_U,
-    );
+    let threshold = u128::from(tick)
+        .max(half_avg_px.saturating_mul(u128::from(params.reprice_threshold_frac_e6)) / ONE_E6_U);
     if state.live_quote_mode == quote_mode as u8
         && state.mode == mode
         && age <= params.max_quote_age_slots

@@ -9,14 +9,13 @@
 use bytemuck::{bytes_of, Zeroable};
 use private_ledger::{
     error::LedgerError,
-    pda,
-    read_args,
+    pda, read_args,
     transition::{allowed, intent_allowed},
 };
 use shared_types::{
-    ActivateSharesArgs, ConfirmPaymentArgs, CreateDepositIntentArgs, IntentStatus, LedgerConfig,
-    MarkWithdrawalIncludedArgs, PrivateDepositIntent, PrivateInvestorReceipt,
-    PrivateLedgerInstruction, ReceiptStatus, RequestWithdrawalArgs, SetKeyArgs, u128_to_le,
+    u128_to_le, ActivateSharesArgs, ConfirmPaymentArgs, CreateDepositIntentArgs, IntentStatus,
+    LedgerConfig, MarkWithdrawalIncludedArgs, PrivateDepositIntent, PrivateInvestorReceipt,
+    PrivateLedgerInstruction, ReceiptStatus, RequestWithdrawalArgs, SetKeyArgs,
 };
 use solana_pubkey::Pubkey;
 
@@ -62,18 +61,54 @@ const ALL_INSTRUCTIONS: [PrivateLedgerInstruction; 11] = [
 
 /// The complete set of permitted receipt (status, instruction) pairs.
 const RECEIPT_ALLOWED: &[(ReceiptStatus, PrivateLedgerInstruction)] = &[
-    (ReceiptStatus::Uninitialized, PrivateLedgerInstruction::CreateDepositIntent),
-    (ReceiptStatus::PendingPayment, PrivateLedgerInstruction::CreateDepositIntent),
-    (ReceiptStatus::PendingPayment, PrivateLedgerInstruction::RecordPaymentSubmitted),
-    (ReceiptStatus::PendingPayment, PrivateLedgerInstruction::ConfirmPayment),
-    (ReceiptStatus::PendingEpoch, PrivateLedgerInstruction::CreateDepositIntent),
-    (ReceiptStatus::PendingEpoch, PrivateLedgerInstruction::RecordPaymentSubmitted),
-    (ReceiptStatus::PendingEpoch, PrivateLedgerInstruction::ConfirmPayment),
-    (ReceiptStatus::PendingEpoch, PrivateLedgerInstruction::ActivateShares),
-    (ReceiptStatus::Active, PrivateLedgerInstruction::RequestWithdrawal),
-    (ReceiptStatus::WithdrawalRequested, PrivateLedgerInstruction::MarkWithdrawalIncluded),
-    (ReceiptStatus::WithdrawalIncluded, PrivateLedgerInstruction::MarkPayoutFunded),
-    (ReceiptStatus::PayoutFunded, PrivateLedgerInstruction::MarkPaid),
+    (
+        ReceiptStatus::Uninitialized,
+        PrivateLedgerInstruction::CreateDepositIntent,
+    ),
+    (
+        ReceiptStatus::PendingPayment,
+        PrivateLedgerInstruction::CreateDepositIntent,
+    ),
+    (
+        ReceiptStatus::PendingPayment,
+        PrivateLedgerInstruction::RecordPaymentSubmitted,
+    ),
+    (
+        ReceiptStatus::PendingPayment,
+        PrivateLedgerInstruction::ConfirmPayment,
+    ),
+    (
+        ReceiptStatus::PendingEpoch,
+        PrivateLedgerInstruction::CreateDepositIntent,
+    ),
+    (
+        ReceiptStatus::PendingEpoch,
+        PrivateLedgerInstruction::RecordPaymentSubmitted,
+    ),
+    (
+        ReceiptStatus::PendingEpoch,
+        PrivateLedgerInstruction::ConfirmPayment,
+    ),
+    (
+        ReceiptStatus::PendingEpoch,
+        PrivateLedgerInstruction::ActivateShares,
+    ),
+    (
+        ReceiptStatus::Active,
+        PrivateLedgerInstruction::RequestWithdrawal,
+    ),
+    (
+        ReceiptStatus::WithdrawalRequested,
+        PrivateLedgerInstruction::MarkWithdrawalIncluded,
+    ),
+    (
+        ReceiptStatus::WithdrawalIncluded,
+        PrivateLedgerInstruction::MarkPayoutFunded,
+    ),
+    (
+        ReceiptStatus::PayoutFunded,
+        PrivateLedgerInstruction::MarkPaid,
+    ),
 ];
 
 #[test]
@@ -90,17 +125,39 @@ fn receipt_transition_table_exhaustive() {
             checked += 1;
         }
     }
-    assert_eq!(checked, 10 * 11, "must cover every (status, instruction) pair");
+    assert_eq!(
+        checked,
+        10 * 11,
+        "must cover every (status, instruction) pair"
+    );
 }
 
 /// The complete set of permitted intent (status, instruction) pairs.
 const INTENT_ALLOWED: &[(IntentStatus, PrivateLedgerInstruction)] = &[
-    (IntentStatus::Uninitialized, PrivateLedgerInstruction::CreateDepositIntent),
-    (IntentStatus::Created, PrivateLedgerInstruction::RecordPaymentSubmitted),
-    (IntentStatus::Created, PrivateLedgerInstruction::ExpireIntent),
-    (IntentStatus::PaymentSubmitted, PrivateLedgerInstruction::ConfirmPayment),
-    (IntentStatus::PaymentSubmitted, PrivateLedgerInstruction::ExpireIntent),
-    (IntentStatus::PaymentConfirmed, PrivateLedgerInstruction::ActivateShares),
+    (
+        IntentStatus::Uninitialized,
+        PrivateLedgerInstruction::CreateDepositIntent,
+    ),
+    (
+        IntentStatus::Created,
+        PrivateLedgerInstruction::RecordPaymentSubmitted,
+    ),
+    (
+        IntentStatus::Created,
+        PrivateLedgerInstruction::ExpireIntent,
+    ),
+    (
+        IntentStatus::PaymentSubmitted,
+        PrivateLedgerInstruction::ConfirmPayment,
+    ),
+    (
+        IntentStatus::PaymentSubmitted,
+        PrivateLedgerInstruction::ExpireIntent,
+    ),
+    (
+        IntentStatus::PaymentConfirmed,
+        PrivateLedgerInstruction::ActivateShares,
+    ),
 ];
 
 #[test]
@@ -128,16 +185,27 @@ fn happy_path_walk_is_permitted() {
     use ReceiptStatus as S;
     let walk = [
         (S::Uninitialized, I::CreateDepositIntent, S::PendingPayment),
-        (S::PendingPayment, I::RecordPaymentSubmitted, S::PendingPayment),
+        (
+            S::PendingPayment,
+            I::RecordPaymentSubmitted,
+            S::PendingPayment,
+        ),
         (S::PendingPayment, I::ConfirmPayment, S::PendingEpoch),
         (S::PendingEpoch, I::ActivateShares, S::Active),
         (S::Active, I::RequestWithdrawal, S::WithdrawalRequested),
-        (S::WithdrawalRequested, I::MarkWithdrawalIncluded, S::WithdrawalIncluded),
+        (
+            S::WithdrawalRequested,
+            I::MarkWithdrawalIncluded,
+            S::WithdrawalIncluded,
+        ),
         (S::WithdrawalIncluded, I::MarkPayoutFunded, S::PayoutFunded),
         (S::PayoutFunded, I::MarkPaid, S::Paid),
     ];
     for (from, ix, _to) in walk {
-        assert!(allowed(from, ix), "happy path blocked at ({from:?}, {ix:?})");
+        assert!(
+            allowed(from, ix),
+            "happy path blocked at ({from:?}, {ix:?})"
+        );
     }
     // Terminal: nothing may act on Paid or Voided.
     for &ix in &ALL_INSTRUCTIONS {
@@ -283,7 +351,10 @@ fn mark_withdrawal_included_args_roundtrip() {
         batch_id: 12,
         root: [0xCD; 32],
     };
-    let back = roundtrip(PrivateLedgerInstruction::MarkWithdrawalIncluded as u8, &args);
+    let back = roundtrip(
+        PrivateLedgerInstruction::MarkWithdrawalIncluded as u8,
+        &args,
+    );
     assert_eq!(bytes_of(&args), bytes_of(&back));
 }
 

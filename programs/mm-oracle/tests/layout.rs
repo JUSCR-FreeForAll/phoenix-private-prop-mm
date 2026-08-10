@@ -31,8 +31,7 @@ fn payload_meets_doppler_offset_math_requirements() {
 fn admin_is_the_test_publisher_key() {
     // TEST-ONLY admin patch: must equal the publisher pubkey both as base58
     // and as the last 32 bytes of the 64-byte keypair JSON fixture.
-    let expected =
-        five8_const::decode_32_const("gK6wUe7seknNttsuAUuTb4qrwntcLxwsHg12MDUrMB5");
+    let expected = five8_const::decode_32_const("gK6wUe7seknNttsuAUuTb4qrwntcLxwsHg12MDUrMB5");
     assert_eq!(ADMIN, expected, "vendored ADMIN != publisher base58 key");
 
     let fixture = include_str!("../../../fixtures/keys/publisher.json");

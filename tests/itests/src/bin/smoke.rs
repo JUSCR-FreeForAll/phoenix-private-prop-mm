@@ -4,7 +4,7 @@
 use anyhow::Result;
 use itests::harness::{Env, VaultSetup};
 use itests::vault;
-use shared_types::{QuoteMode, u128_from_le};
+use shared_types::{u128_from_le, QuoteMode};
 use solana_signer::Signer;
 
 fn main() -> Result<()> {

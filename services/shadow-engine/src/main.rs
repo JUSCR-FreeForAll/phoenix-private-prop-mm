@@ -16,9 +16,9 @@
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
-use anyhow::{Context, Result, bail, ensure};
+use anyhow::{bail, ensure, Context, Result};
 use clap::{Parser, Subcommand};
-use driver::{Driver, DriverEvent, PolicyKind, make_policy};
+use driver::{make_policy, Driver, DriverEvent, PolicyKind};
 use execution_model::{FillModelKind, SimConfig};
 use replay_format::{RecordingReader, ReplayRecord};
 use serde::{Deserialize, Serialize};
@@ -117,7 +117,10 @@ impl ShadowEngine {
             )
         })
         .collect();
-        Self { drivers, emitted: 0 }
+        Self {
+            drivers,
+            emitted: 0,
+        }
     }
 
     /// Process one record; emit decision lines when `emit` (checkpoint gate).
@@ -271,7 +274,7 @@ fn main() -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use replay_format::synthetic::{GenParams, Scenario, generate};
+    use replay_format::synthetic::{generate, GenParams, Scenario};
 
     fn run_records(records: &[ReplayRecord], emit_after: u64) -> Vec<u8> {
         let mut engine = ShadowEngine::new(10_000_000_000);

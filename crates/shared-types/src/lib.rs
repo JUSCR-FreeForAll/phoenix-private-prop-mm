@@ -777,7 +777,10 @@ mod tests {
         cfg.total_shares = u128_to_le(123_456_789_012_345_678_901u128);
         let bytes = bytemuck::bytes_of(&cfg);
         let back: &VaultConfig = bytemuck::from_bytes(bytes);
-        assert_eq!(u128_from_le(&back.total_shares), 123_456_789_012_345_678_901u128);
+        assert_eq!(
+            u128_from_le(&back.total_shares),
+            123_456_789_012_345_678_901u128
+        );
     }
 
     #[test]

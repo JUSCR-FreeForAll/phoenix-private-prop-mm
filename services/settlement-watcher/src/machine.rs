@@ -21,13 +21,13 @@ use tracing::info;
 
 use crate::chain::{ChainReader, ChainSender};
 use crate::ixn::{self, LedgerKeys, VaultKeys};
-use crate::magicblock_adapter::{DeterministicIntakeWatcher, PaymentSource, settlement_sig_hash};
+use crate::magicblock_adapter::{settlement_sig_hash, DeterministicIntakeWatcher, PaymentSource};
 use crate::pda;
 use crate::state::CursorState;
 use shared_types::{
-    ActivateSharesArgs, CreateBatchArgs, IntentStatus, PrivateDepositIntent,
-    PrivateInvestorReceipt, ReceiptStatus, SettleBatchArgs, SettlementBatch, SettlementKind,
-    SettlementStatus, VaultConfig, u128_from_le, u128_to_le,
+    u128_from_le, u128_to_le, ActivateSharesArgs, CreateBatchArgs, IntentStatus,
+    PrivateDepositIntent, PrivateInvestorReceipt, ReceiptStatus, SettleBatchArgs, SettlementBatch,
+    SettlementKind, SettlementStatus, VaultConfig,
 };
 
 pub fn read_vault_config<R: ChainReader>(reader: &R, config: &Pubkey) -> Result<VaultConfig> {
@@ -154,7 +154,11 @@ fn drive_intent<R: ChainReader, S: ChainSender>(
             };
             let ix = ixn::create_batch(vault, SettlementKind::Deposit, intake, &args);
             sender.send("create-deposit-batch", &[ix])?;
-            info!(batch_id, amount_e6 = intent.amount_e6, "deposit batch created");
+            info!(
+                batch_id,
+                amount_e6 = intent.amount_e6,
+                "deposit batch created"
+            );
             actions += 1;
         }
         Some(Some(SettlementStatus::Pending)) => {

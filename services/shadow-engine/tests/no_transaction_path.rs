@@ -44,7 +44,12 @@ fn sources_never_send_or_sign() {
     for entry in walk(&src_dir) {
         let text = std::fs::read_to_string(&entry).unwrap();
         let lower = text.to_lowercase();
-        for banned in ["send_transaction", "send_and_confirm", "sign_message", "try_sign"] {
+        for banned in [
+            "send_transaction",
+            "send_and_confirm",
+            "sign_message",
+            "try_sign",
+        ] {
             assert!(
                 !lower.contains(banned),
                 "`{banned}` appears in {}",

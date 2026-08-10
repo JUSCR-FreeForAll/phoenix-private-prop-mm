@@ -23,10 +23,9 @@ pub const fn allowed(from: ReceiptStatus, ix: PrivateLedgerInstruction) -> bool 
     match ix {
         // Creates the receipt, or adds another intent to one still gathering
         // deposits.
-        I::CreateDepositIntent => matches!(
-            from,
-            S::Uninitialized | S::PendingPayment | S::PendingEpoch
-        ),
+        I::CreateDepositIntent => {
+            matches!(from, S::Uninitialized | S::PendingPayment | S::PendingEpoch)
+        }
         // Intent-side transitions that require the receipt to still be in a
         // deposit-gathering state.
         I::RecordPaymentSubmitted | I::ConfirmPayment => {

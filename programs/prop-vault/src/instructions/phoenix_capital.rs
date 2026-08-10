@@ -18,7 +18,7 @@ use shared_types::{
 
 use crate::error::PropVaultError;
 use crate::phoenix::{
-    delegate_trader, derive_ember_state, derive_ember_vault, split_arena_tail, spl_transfer,
+    delegate_trader, derive_ember_state, derive_ember_vault, spl_transfer, split_arena_tail,
     GlobalConfigKeys, MAX_CPI_ACCOUNTS,
 };
 use crate::state::{
@@ -215,9 +215,17 @@ impl<'a> CapitalContext<'a> {
         // Ember PDAs are derived from the recorded program ids, never taken
         // on trust from the caller.
         let expected_state = derive_ember_state(&cfg.phoenix_program, &cfg.ember_program);
-        require_key(ember_state, &expected_state, PropVaultError::InvalidEmberAccount)?;
+        require_key(
+            ember_state,
+            &expected_state,
+            PropVaultError::InvalidEmberAccount,
+        )?;
         let expected_vault = derive_ember_vault(&cfg.phoenix_program, &cfg.ember_program);
-        require_key(ember_vault, &expected_vault, PropVaultError::InvalidEmberAccount)?;
+        require_key(
+            ember_vault,
+            &expected_vault,
+            PropVaultError::InvalidEmberAccount,
+        )?;
 
         // Both intermediate token accounts belong to the vault authority.
         let usdc_view = read_token_account(vault_usdc_ata)?;
@@ -367,10 +375,9 @@ pub fn deposit_to_phoenix(accounts: &[AccountInfo], data: &[u8]) -> ProgramResul
         active_trader_buffer: atb,
         permission_account: None,
     };
-    let mut scratch =
-        CpiScratch::<MAX_CPI_ACCOUNTS, { phx_cpi::PhoenixDeposit::DATA_LEN }>::new(
-            ctx.phoenix_program,
-        );
+    let mut scratch = CpiScratch::<MAX_CPI_ACCOUNTS, { phx_cpi::PhoenixDeposit::DATA_LEN }>::new(
+        ctx.phoenix_program,
+    );
     phoenix_deposit.invoke_signed(
         phx_cpi::PhoenixDepositArgs {
             amount: args.amount_e6,

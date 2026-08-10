@@ -256,7 +256,12 @@ pub async fn capture_tick<C: ChainView>(
     ts_ms: i64,
 ) -> Result<usize> {
     let sample = view.fetch().await?;
-    let records = recorder.on_tick(ts_ms, sample.slot, &sample.orderbook, sample.feed.as_deref())?;
+    let records = recorder.on_tick(
+        ts_ms,
+        sample.slot,
+        &sample.orderbook,
+        sample.feed.as_deref(),
+    )?;
     for record in &records {
         writer
             .append(record)
@@ -301,7 +306,10 @@ mod tests {
             .on_tick(1_000, 5, &book(0, 100), Some(&feed(1, 150_000_000)))
             .unwrap();
         assert_eq!(r1.len(), 2);
-        assert!(matches!(r1[0].event, ReplayEvent::MarketStatus { status: 0 }));
+        assert!(matches!(
+            r1[0].event,
+            ReplayEvent::MarketStatus { status: 0 }
+        ));
         assert!(matches!(
             r1[1].event,
             ReplayEvent::Index {
@@ -382,7 +390,10 @@ mod tests {
         let r2 = recorder.on_tick(1_100, 6, &book(131, 0), None).unwrap();
         assert!(r2.is_empty(), "unchanged status is not re-emitted");
         let r3 = recorder.on_tick(1_200, 7, &book(0, 0), None).unwrap();
-        assert!(matches!(r3[0].event, ReplayEvent::MarketStatus { status: 0 }));
+        assert!(matches!(
+            r3[0].event,
+            ReplayEvent::MarketStatus { status: 0 }
+        ));
     }
 
     #[test]
@@ -403,13 +414,18 @@ mod tests {
         ])));
         for tick in 0..2 {
             let records = recorder
-                .on_tick(1_000 + tick, 5 + u64::try_from(tick).unwrap(), &book(0, 0), None)
+                .on_tick(
+                    1_000 + tick,
+                    5 + u64::try_from(tick).unwrap(),
+                    &book(0, 0),
+                    None,
+                )
                 .unwrap();
             assert!(
-                records
-                    .iter()
-                    .any(|r| matches!(&r.event, ReplayEvent::L2Snapshot { bids, asks }
-                        if bids.len() == 1 && asks.len() == 1)),
+                records.iter().any(
+                    |r| matches!(&r.event, ReplayEvent::L2Snapshot { bids, asks }
+                        if bids.len() == 1 && asks.len() == 1)
+                ),
                 "tick {tick} must carry a snapshot"
             );
         }
@@ -464,10 +480,8 @@ mod tests {
     /// `RecordingWriter`, then manifest verification through the reader.
     #[tokio::test]
     async fn smoke_fake_tick_loop_produces_verifiable_recording() {
-        let dir = std::env::temp_dir().join(format!(
-            "phoenix-recorder-smoke-{}",
-            std::process::id()
-        ));
+        let dir =
+            std::env::temp_dir().join(format!("phoenix-recorder-smoke-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
 
         let mut view = FakeView {
@@ -510,11 +524,9 @@ mod tests {
                 .unwrap();
         }
         // Exhausted fake view = poll failure, surfaced as an error, not a panic.
-        assert!(
-            capture_tick(&mut view, &mut recorder, &mut writer, 1_400)
-                .await
-                .is_err()
-        );
+        assert!(capture_tick(&mut view, &mut recorder, &mut writer, 1_400)
+            .await
+            .is_err());
 
         let data_path = writer.data_path().to_path_buf();
         let manifest = writer.finalize().unwrap();
@@ -528,9 +540,21 @@ mod tests {
         // Trade (delta 2 at the fresh price). Tick 3: nothing.
         assert_eq!(events.len(), 5);
         assert!(matches!(events[0], ReplayEvent::MarketStatus { status: 0 }));
-        assert!(matches!(events[1], ReplayEvent::Index { price_e6: 150_000_000, .. }));
+        assert!(matches!(
+            events[1],
+            ReplayEvent::Index {
+                price_e6: 150_000_000,
+                ..
+            }
+        ));
         assert!(matches!(events[2], ReplayEvent::L2Snapshot { .. }));
-        assert!(matches!(events[3], ReplayEvent::Index { price_e6: 150_500_000, .. }));
+        assert!(matches!(
+            events[3],
+            ReplayEvent::Index {
+                price_e6: 150_500_000,
+                ..
+            }
+        ));
         assert!(matches!(
             events[4],
             ReplayEvent::Trade {

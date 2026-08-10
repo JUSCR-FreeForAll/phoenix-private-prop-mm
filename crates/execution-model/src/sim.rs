@@ -220,8 +220,7 @@ impl Simulator {
     /// order becomes live after `latency_ms` (immediately when 0). Panics
     /// on zero lots/price — use [`Simulator::try_place`] to handle those.
     pub fn place(&mut self, side: Side, price_e6: u64, lots: u64) -> u64 {
-        self.try_place(side, price_e6, lots)
-            .expect("invalid order")
+        self.try_place(side, price_e6, lots).expect("invalid order")
     }
 
     /// Fallible [`Simulator::place`].
@@ -335,12 +334,10 @@ impl Simulator {
     /// Snapshot of the run's headline numbers (serde-serializable).
     pub fn summary(&self) -> SimSummary {
         let filled_lots: u64 = self.account.fills.iter().map(|f| f.lots).sum();
-        let unrealized_e6 = self
-            .book
-            .last_mid_e6()
-            .map_or(0, |mid| {
-                self.account.unrealized_e6(mid, self.cfg.lot_notional_divisor)
-            });
+        let unrealized_e6 = self.book.last_mid_e6().map_or(0, |mid| {
+            self.account
+                .unrealized_e6(mid, self.cfg.lot_notional_divisor)
+        });
         SimSummary {
             fills: self.account.fills.len() as u64,
             filled_lots,

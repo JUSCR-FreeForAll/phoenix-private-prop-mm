@@ -13,13 +13,13 @@ use execution_model::{BookState, Fill, FillModelKind, Side as SimSide, SimConfig
 use replay_format::{ReplayEvent, ReplayRecord};
 use serde::{Deserialize, Serialize};
 use strategy_core::{
-    Decision, DecisionAction, MarketSnapshot, StrategyParams, StrategyState, VaultRiskSnapshot,
-    decide, record_markout, state_hash,
+    decide, record_markout, state_hash, Decision, DecisionAction, MarketSnapshot, StrategyParams,
+    StrategyState, VaultRiskSnapshot,
 };
 use venue::{ExecutionVenue, OrderId, OrderIntent, Side as VenueSide};
 
 pub mod policy;
-pub use policy::{MakerPolicy, PolicyKind, make_policy};
+pub use policy::{make_policy, MakerPolicy, PolicyKind};
 
 // ---------------------------------------------------------------------------
 // Simulated venue adapter
@@ -185,7 +185,9 @@ impl SnapshotState {
                 self.index_ring[self.ring_pos] = *price_e6;
                 self.ring_pos = (self.ring_pos + 1) % RING;
             }
-            ReplayEvent::Trade { lots, aggressor, .. } => {
+            ReplayEvent::Trade {
+                lots, aggressor, ..
+            } => {
                 let signed = match aggressor {
                     replay_format::Side::Bid => i64::try_from(*lots).unwrap_or(i64::MAX),
                     replay_format::Side::Ask => -i64::try_from(*lots).unwrap_or(i64::MAX),
@@ -403,12 +405,18 @@ impl Driver {
             DecisionAction::HoldQuotes | DecisionAction::NoQuote => self.holds += 1,
             DecisionAction::CancelAll => {
                 self.cancels += 1;
-                self.events.push(DriverEvent::WouldCancel { seq: rec.seq, ts_ms: rec.ts_ms });
+                self.events.push(DriverEvent::WouldCancel {
+                    seq: rec.seq,
+                    ts_ms: rec.ts_ms,
+                });
                 let _ = self.venue.cancel_all();
             }
             DecisionAction::Replace(q) => {
                 self.replaces += 1;
-                self.events.push(DriverEvent::WouldCancel { seq: rec.seq, ts_ms: rec.ts_ms });
+                self.events.push(DriverEvent::WouldCancel {
+                    seq: rec.seq,
+                    ts_ms: rec.ts_ms,
+                });
                 let _ = self.venue.cancel_all();
                 let hash = hex_of(self.policy.state_hash());
                 for (side, price, lots) in [
@@ -482,7 +490,13 @@ pub fn full_v0_params(tick_size_e6: u64, divisor: u64) -> StrategyParams {
 }
 
 #[allow(dead_code)]
-fn _assert_traits(d: &Decision, s: &StrategyState, p: &StrategyParams, m: &MarketSnapshot, r: &VaultRiskSnapshot) {
+fn _assert_traits(
+    d: &Decision,
+    s: &StrategyState,
+    p: &StrategyParams,
+    m: &MarketSnapshot,
+    r: &VaultRiskSnapshot,
+) {
     // Compile-time confirmation the strategy-core API stays reachable.
     let _ = (d, s, p, m, r);
     let _ = decide;

@@ -16,7 +16,7 @@ use solana_signer::Signer;
 use crate::oracle::OracleDriver;
 use crate::proposals::ProposalDriver;
 use crate::rise_fixture::RiseFixture;
-use crate::surfnet::{Surfnet, TxOutcome, repo_root};
+use crate::surfnet::{repo_root, Surfnet, TxOutcome};
 use crate::vault::{self, VaultKeys};
 use shared_types::{PropVaultInstruction, RiskConfig};
 
@@ -68,7 +68,14 @@ impl Env {
         let strategy = load_key("strategy");
         let settlement = load_key("settlement");
         let publisher = load_key("publisher");
-        for k in [&payer, &admin, &guardian, &strategy, &settlement, &publisher] {
+        for k in [
+            &payer,
+            &admin,
+            &guardian,
+            &strategy,
+            &settlement,
+            &publisher,
+        ] {
             surf.airdrop(&k.pubkey(), 500_000_000_000)?;
         }
 
@@ -133,7 +140,9 @@ impl Env {
         ask_lots: u64,
         mode: shared_types::QuoteMode,
     ) -> Result<TxOutcome> {
-        let oracle_seq = self.oracle.push_price(&self.surf, &self.payer, oracle_price_e6)?;
+        let oracle_seq = self
+            .oracle
+            .push_price(&self.surf, &self.payer, oracle_price_e6)?;
         self.quote_at_oracle(keys, oracle_seq, bid_e6, bid_lots, ask_e6, ask_lots, mode)
     }
 
@@ -162,7 +171,11 @@ impl Env {
             mode,
         );
         let ix = vault::replace_quote_pair(&self.surf, &self.strategy.pubkey(), keys, &p)?;
-        self.send_pv(PropVaultInstruction::ReplaceQuotePair, &[&self.strategy], ix)
+        self.send_pv(
+            PropVaultInstruction::ReplaceQuotePair,
+            &[&self.strategy],
+            ix,
+        )
     }
 
     /// Compute the keeper-side Phoenix equity (e6) for SyncNav via a
@@ -210,8 +223,12 @@ impl Env {
             [1u8; 32],
             intake,
         );
-        self.send_pv(PropVaultInstruction::CreateDepositBatch, &[&self.settlement], ix)?
-            .assert_ok();
+        self.send_pv(
+            PropVaultInstruction::CreateDepositBatch,
+            &[&self.settlement],
+            ix,
+        )?
+        .assert_ok();
         self.fix.mint_fake_usdc(&self.surf, intake, amount_e6)?;
         let mut hash = [0u8; 32];
         hash[..8].copy_from_slice(&batch_id.to_le_bytes());
@@ -224,8 +241,12 @@ impl Env {
             intake,
             &keys.usdc_vault,
         );
-        self.send_pv(PropVaultInstruction::SettleDepositBatch, &[&self.settlement], ix)?
-            .assert_ok();
+        self.send_pv(
+            PropVaultInstruction::SettleDepositBatch,
+            &[&self.settlement],
+            ix,
+        )?
+        .assert_ok();
         Ok(batch_id)
     }
 }
@@ -266,9 +287,11 @@ impl Env {
     /// Initialize the vault end-to-end. Panics on any failed leg.
     pub fn setup_vault(&self, opts: &VaultSetup) -> Result<VaultCtx> {
         let vault_auth = vault::vault_authority_pda();
-        let usdc_vault =
-            self.fix
-                .create_token_account(&self.surf, &self.fix.addresses.fake_usdc_mint, &vault_auth)?;
+        let usdc_vault = self.fix.create_token_account(
+            &self.surf,
+            &self.fix.addresses.fake_usdc_mint,
+            &vault_auth,
+        )?;
         let recovery = self.fix.create_token_account(
             &self.surf,
             &self.fix.addresses.fake_usdc_mint,
@@ -310,8 +333,12 @@ impl Env {
 
         if opts.wire_phoenix {
             let ix = vault::register_phoenix_trader(&self.admin.pubkey(), &keys.trader);
-            self.send_pv(PropVaultInstruction::RegisterPhoenixTrader, &[&self.admin], ix)?
-                .assert_ok();
+            self.send_pv(
+                PropVaultInstruction::RegisterPhoenixTrader,
+                &[&self.admin],
+                ix,
+            )?
+            .assert_ok();
             let ix = vault::set_phoenix_position_authority(&self.admin.pubkey(), &keys.trader);
             self.send_pv(
                 PropVaultInstruction::SetPhoenixPositionAuthority,
@@ -323,9 +350,11 @@ impl Env {
                 .enable_trader_capabilities(&self.surf, &keys.trader)?;
         }
 
-        let intake =
-            self.fix
-                .create_token_account(&self.surf, &self.fix.addresses.fake_usdc_mint, &vault_auth)?;
+        let intake = self.fix.create_token_account(
+            &self.surf,
+            &self.fix.addresses.fake_usdc_mint,
+            &vault_auth,
+        )?;
 
         if opts.seed_deposit_e6 > 0 {
             let slot = self.surf.slot()?;
@@ -344,8 +373,12 @@ impl Env {
                 &keys,
                 opts.phoenix_deposit_e6,
             )?;
-            self.send_pv(PropVaultInstruction::DepositToPhoenix, &[&self.settlement], ix)?
-                .assert_ok();
+            self.send_pv(
+                PropVaultInstruction::DepositToPhoenix,
+                &[&self.settlement],
+                ix,
+            )?
+            .assert_ok();
             self.sync_nav(&keys)?.assert_ok();
         }
 

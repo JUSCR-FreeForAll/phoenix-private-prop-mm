@@ -1,12 +1,12 @@
 //! Typed prop-vault instruction builders (from docs/reference/prop-vault-abi.md),
 //! PDA derivations, POD account readers, and Phoenix zero-copy readers.
 
-use anyhow::{Result, anyhow};
+use anyhow::{anyhow, Result};
 use bytemuck::Zeroable;
 use shared_types::{
-    CreateBatchArgs, InitializeVaultArgs, MovePhoenixFundsArgs, OpenEpochArgs,
-    PlaceReduceOnlyArgs, PropVaultInstruction, QuoteProposal, RiskConfig, SetKeyArgs,
-    SettleBatchArgs, SettlementBatch, SyncNavArgs, VaultConfig,
+    CreateBatchArgs, InitializeVaultArgs, MovePhoenixFundsArgs, OpenEpochArgs, PlaceReduceOnlyArgs,
+    PropVaultInstruction, QuoteProposal, RiskConfig, SetKeyArgs, SettleBatchArgs, SettlementBatch,
+    SyncNavArgs, VaultConfig,
 };
 use solana_instruction::{AccountMeta, Instruction};
 use solana_pubkey::Pubkey;
@@ -22,8 +22,7 @@ pub const MM_ORACLE_ID: Pubkey =
     Pubkey::from_str_const("6YZi3A4qs4sM7MppJmpRHUPUHcQ48SzquBZnQaecovag");
 pub const PHOENIX_ID: Pubkey =
     Pubkey::from_str_const("EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih");
-pub const EMBER_ID: Pubkey =
-    Pubkey::from_str_const("EMBERpYNE6ehWmXymZZS2skiFmCa9V5dp14e1iduM5qy");
+pub const EMBER_ID: Pubkey = Pubkey::from_str_const("EMBERpYNE6ehWmXymZZS2skiFmCa9V5dp14e1iduM5qy");
 pub const HAWKEYE_ID: Pubkey =
     Pubkey::from_str_const("RiSeVw3ZjNfsaXPRb4mgaqYaEEt41pNNJoDvVh7pgQj");
 pub const PHOENIX_LOG_AUTHORITY: Pubkey =
@@ -31,8 +30,7 @@ pub const PHOENIX_LOG_AUTHORITY: Pubkey =
 pub const PHOENIX_GLOBAL_CONFIG: Pubkey =
     Pubkey::from_str_const("2zskx2iyCvb6Stg7RBZkt1f6MrF4dpYtMG3yMvKwqtUZ");
 pub const SYSTEM_PROGRAM: Pubkey = Pubkey::from_str_const("11111111111111111111111111111111");
-pub const SPL_TOKEN: Pubkey =
-    Pubkey::from_str_const("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
+pub const SPL_TOKEN: Pubkey = Pubkey::from_str_const("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
 
 // ---------------------------------------------------------------------------
 // PDAs
@@ -270,7 +268,11 @@ pub fn view_margin(
         data: crate::rise_fixture::discriminant("view_margin").to_vec(),
     };
     let data = surf.simulate_return_data(payer, &[ix])?;
-    anyhow::ensure!(data.len() >= 112, "short ViewMargin return ({})", data.len());
+    anyhow::ensure!(
+        data.len() >= 112,
+        "short ViewMargin return ({})",
+        data.len()
+    );
     let i64_at = |off: usize| i64::from_le_bytes(data[off..off + 8].try_into().unwrap());
     Ok(ViewMargin {
         risk_tier: data[13],
@@ -660,7 +662,11 @@ pub fn move_phoenix_funds(
 /// maker fills to the trader account's position map. Phoenix cannot mutate a
 /// maker's trader account inside the TAKER's transaction (it isn't in the
 /// account list), so tests (and keepers) crank this before reading inventory.
-pub fn update_trader_state(surf: &Surfnet, trader: &Pubkey, keys: &VaultKeys) -> Result<Instruction> {
+pub fn update_trader_state(
+    surf: &Surfnet,
+    trader: &Pubkey,
+    keys: &VaultKeys,
+) -> Result<Instruction> {
     let (gti, atb) = arena_tail(surf)?;
     let mut accounts = vec![
         AccountMeta::new_readonly(PHOENIX_ID, false),

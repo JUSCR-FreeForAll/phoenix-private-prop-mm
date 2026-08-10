@@ -66,9 +66,7 @@ fn arg_structs_roundtrip() {
         subaccount_index: 0,
         _pad: [0; 6],
     });
-    roundtrip_bytes(SetKeyArgs {
-        new_key: [7u8; 32],
-    });
+    roundtrip_bytes(SetKeyArgs { new_key: [7u8; 32] });
     roundtrip_bytes(OpenEpochArgs {
         epoch: 1,
         end_slot: 12_345,
@@ -401,7 +399,7 @@ fn trader_position_map_read() {
     data[0..8].copy_from_slice(&compute_discriminant("account:trader"));
     data[224..232].copy_from_slice(&2u64.to_le_bytes()); // len
     data[232..240].copy_from_slice(&8u64.to_le_bytes()); // capacity
-    // entry 0: asset 1, +50 lots
+                                                         // entry 0: asset 1, +50 lots
     data[240..248].copy_from_slice(&1u64.to_le_bytes());
     data[248..256].copy_from_slice(&50i64.to_le_bytes());
     // entry 1: asset 2, -75 lots

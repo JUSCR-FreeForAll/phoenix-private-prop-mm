@@ -4,8 +4,8 @@
 
 use shared_types::{QuoteMode, StrategyMode};
 use strategy_core::{
-    Decision, DecisionAction, MarketSnapshot, QuoteIntent, StrategyParams, StrategyState,
-    VaultRiskSnapshot, decide, record_markout, state_hash,
+    decide, record_markout, state_hash, Decision, DecisionAction, MarketSnapshot, QuoteIntent,
+    StrategyParams, StrategyState, VaultRiskSnapshot,
 };
 
 pub trait MakerPolicy {
@@ -203,8 +203,9 @@ impl MakerPolicy for Baseline {
         // Reservation shift by inventory (linear to the hard cap, 20 bps max).
         let mut reservation = i128::from(fair);
         if self.skew {
-            let cap =
-                i128::try_from(risk.nav_e6).unwrap_or(i128::MAX) * i128::from(self.hard_inventory_bps_nav) / 10_000;
+            let cap = i128::try_from(risk.nav_e6).unwrap_or(i128::MAX)
+                * i128::from(self.hard_inventory_bps_nav)
+                / 10_000;
             if cap > 0 {
                 let q_e6 = (risk.inventory_notional_e6.clamp(-cap, cap) * 1_000_000) / cap;
                 reservation -= i128::from(fair) * q_e6 * 20 / 10_000 / 1_000_000;
@@ -220,22 +221,28 @@ impl MakerPolicy for Baseline {
             half_ticks += u128::from(self.vol_bps());
         }
         let half = half_ticks * u128::from(self.tick_e6);
-        let bid = (u128::from(reservation) - half) / u128::from(self.tick_e6) * u128::from(self.tick_e6);
-        let ask = (u128::from(reservation) + half).div_ceil(u128::from(self.tick_e6)) * u128::from(self.tick_e6);
-        let (bid, ask) = (u64::try_from(bid).unwrap_or(0), u64::try_from(ask).unwrap_or(u64::MAX));
+        let bid =
+            (u128::from(reservation) - half) / u128::from(self.tick_e6) * u128::from(self.tick_e6);
+        let ask = (u128::from(reservation) + half).div_ceil(u128::from(self.tick_e6))
+            * u128::from(self.tick_e6);
+        let (bid, ask) = (
+            u64::try_from(bid).unwrap_or(0),
+            u64::try_from(ask).unwrap_or(u64::MAX),
+        );
         if bid == 0 || bid >= ask {
             return hold;
         }
 
-        let order_notional =
-            risk.nav_e6 * u128::from(self.order_notional_bps_nav) / 10_000;
+        let order_notional = risk.nav_e6 * u128::from(self.order_notional_bps_nav) / 10_000;
         let lots = u64::try_from(order_notional * u128::from(self.divisor) / u128::from(fair))
             .unwrap_or(0);
         if lots == 0 {
             return hold;
         }
         // Hard inventory cap: stop quoting the increasing side at the limit.
-        let cap = i128::try_from(risk.nav_e6).unwrap_or(i128::MAX) * i128::from(self.hard_inventory_bps_nav) / 10_000;
+        let cap = i128::try_from(risk.nav_e6).unwrap_or(i128::MAX)
+            * i128::from(self.hard_inventory_bps_nav)
+            / 10_000;
         let mode = if risk.inventory_notional_e6 >= cap {
             QuoteMode::AskOnly
         } else if risk.inventory_notional_e6 <= -cap {
@@ -271,4 +278,3 @@ impl MakerPolicy for Baseline {
         }
     }
 }
-

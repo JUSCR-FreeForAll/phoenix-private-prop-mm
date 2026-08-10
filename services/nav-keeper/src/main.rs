@@ -6,7 +6,7 @@
 //! on-chain) → submit `SyncNav`. Any read failure or inconsistency skips the
 //! tick (fail closed); `--max-failures` consecutive failures exit non-zero.
 
-use anyhow::{Context, Result, bail, ensure};
+use anyhow::{bail, ensure, Context, Result};
 use bytemuck::{Pod, Zeroable};
 use clap::Parser;
 use serde_json::json;
@@ -21,7 +21,7 @@ use solana_rpc_client_api::request::RpcRequest;
 use solana_signer::Signer;
 use solana_transaction::Transaction;
 
-use shared_types::{PropVaultInstruction, SyncNavArgs, VaultConfig, u128_from_le};
+use shared_types::{u128_from_le, PropVaultInstruction, SyncNavArgs, VaultConfig};
 
 // ---------------------------------------------------------------------------
 // Hawkeye ViewMargin return data (rise-cpi-notes.md, 112 bytes)
@@ -168,7 +168,10 @@ fn sync_nav_ix(
 // ---------------------------------------------------------------------------
 
 #[derive(Parser)]
-#[command(name = "nav-keeper", about = "SyncNav keeper over Hawkeye margin state")]
+#[command(
+    name = "nav-keeper",
+    about = "SyncNav keeper over Hawkeye margin state"
+)]
 struct Cli {
     #[arg(long, default_value = "http://127.0.0.1:8899")]
     rpc_url: String,
@@ -365,8 +368,16 @@ fn base64_encode(data: &[u8]) -> String {
         let n = (u32::from(b[0]) << 16) | (u32::from(b[1]) << 8) | u32::from(b[2]);
         out.push(T[(n >> 18) as usize & 63] as char);
         out.push(T[(n >> 12) as usize & 63] as char);
-        out.push(if chunk.len() > 1 { T[(n >> 6) as usize & 63] as char } else { '=' });
-        out.push(if chunk.len() > 2 { T[n as usize & 63] as char } else { '=' });
+        out.push(if chunk.len() > 1 {
+            T[(n >> 6) as usize & 63] as char
+        } else {
+            '='
+        });
+        out.push(if chunk.len() > 2 {
+            T[n as usize & 63] as char
+        } else {
+            '='
+        });
     }
     out
 }
@@ -403,8 +414,7 @@ fn base64_decode(s: &str) -> Result<Vec<u8>> {
 fn main() -> Result<()> {
     tracing_subscriber::fmt()
         .with_env_filter(
-            tracing_subscriber::EnvFilter::try_from_default_env()
-                .unwrap_or_else(|_| "info".into()),
+            tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into()),
         )
         .init();
     let cli = Cli::parse();

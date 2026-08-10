@@ -12,15 +12,15 @@ use pinocchio::sysvars::clock::Clock;
 use pinocchio::sysvars::Sysvar;
 use pinocchio::ProgramResult;
 use shared_types::{
-    u128_from_le, u128_to_le, AccountKind, CreateBatchArgs, EpochState, EpochStatus,
-    OpenEpochArgs, SettleBatchArgs, SettlementBatch, SettlementKind, SettlementStatus,
-    SyncNavArgs, VaultConfig, VaultState, HALT_DRAWDOWN, MIN_DEPOSIT_E6, MIN_INITIAL_SEED_E6,
-    SEED_BATCH, SEED_EPOCH, SEED_VAULT_AUTHORITY,
+    u128_from_le, u128_to_le, AccountKind, CreateBatchArgs, EpochState, EpochStatus, OpenEpochArgs,
+    SettleBatchArgs, SettlementBatch, SettlementKind, SettlementStatus, SyncNavArgs, VaultConfig,
+    VaultState, HALT_DRAWDOWN, MIN_DEPOSIT_E6, MIN_INITIAL_SEED_E6, SEED_BATCH, SEED_EPOCH,
+    SEED_VAULT_AUTHORITY,
 };
 
 use crate::error::PropVaultError;
 use crate::phoenix::{
-    equity_quote_lots, quote_lots_to_e6_clamped, split_arena_tail, spl_transfer, view_margin,
+    equity_quote_lots, quote_lots_to_e6_clamped, spl_transfer, split_arena_tail, view_margin,
     GlobalConfigKeys,
 };
 use crate::state::{
@@ -320,8 +320,8 @@ pub fn create_withdrawal_batch(accounts: &[AccountInfo], data: &[u8]) -> Program
         return Err(PropVaultError::SharesOutOfRange.into());
     }
     // Per-epoch cap, valued at the last synced NAV (PRD §6.3).
-    let value = vault_math::usdc_for_shares(shares, nav, total_shares)
-        .map_err(PropVaultError::from)?;
+    let value =
+        vault_math::usdc_for_shares(shares, nav, total_shares).map_err(PropVaultError::from)?;
     let cap = vault_math::bps_of(nav, cfg.risk.max_withdrawal_bps_per_epoch);
     let already = u128::from(cfg.epoch_withdrawn_e6);
     if u128::from(value)
@@ -406,8 +406,8 @@ pub fn settle_withdrawal_batch(accounts: &[AccountInfo], data: &[u8]) -> Program
     let total_shares = u128_from_le(&cfg.total_shares);
     let nav = u128_from_le(&cfg.last_nav_e6);
     let shares = u128_from_le(&record.shares);
-    let usdc = vault_math::usdc_for_shares(shares, nav, total_shares)
-        .map_err(PropVaultError::from)?;
+    let usdc =
+        vault_math::usdc_for_shares(shares, nav, total_shares).map_err(PropVaultError::from)?;
 
     let vault_view = read_token_account(usdc_vault)?;
     if vault_view.amount < usdc {

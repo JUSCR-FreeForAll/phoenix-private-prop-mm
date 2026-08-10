@@ -59,18 +59,12 @@ impl BookState {
     /// Total displayed ask lots priced at or below `price_e6` (the
     /// marketable flow a bid at that price faces when the book crosses).
     pub fn ask_lots_at_or_below(&self, price_e6: u64) -> u64 {
-        self.asks
-            .range(..=price_e6)
-            .map(|(_, &lots)| lots)
-            .sum()
+        self.asks.range(..=price_e6).map(|(_, &lots)| lots).sum()
     }
 
     /// Total displayed bid lots priced at or above `price_e6`.
     pub fn bid_lots_at_or_above(&self, price_e6: u64) -> u64 {
-        self.bids
-            .range(price_e6..)
-            .map(|(_, &lots)| lots)
-            .sum()
+        self.bids.range(price_e6..).map(|(_, &lots)| lots).sum()
     }
 
     /// Bid levels, best (highest price) first.

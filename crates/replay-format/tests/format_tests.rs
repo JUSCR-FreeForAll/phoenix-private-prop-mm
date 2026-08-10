@@ -6,8 +6,7 @@ use std::path::PathBuf;
 
 use proptest::prelude::*;
 use replay_format::{
-    Level, Manifest, RecordingReader, RecordingWriter, ReplayError, ReplayEvent, ReplayRecord,
-    Side,
+    Level, Manifest, RecordingReader, RecordingWriter, ReplayError, ReplayEvent, ReplayRecord, Side,
 };
 use sha2::{Digest, Sha256};
 
@@ -165,7 +164,10 @@ fn writer_rejects_non_monotonic() {
     bad.ts_ms = 999;
     assert!(matches!(
         w.append(&bad).unwrap_err(),
-        ReplayError::TimestampOrder { prev: 1_000, got: 999 }
+        ReplayError::TimestampOrder {
+            prev: 1_000,
+            got: 999
+        }
     ));
 
     // slot must be non-decreasing.
@@ -240,7 +242,10 @@ fn verify_rejects_count_mismatch() {
     manifest.record_count = 7;
     assert!(matches!(
         RecordingReader::verify(&data_path, &manifest).unwrap_err(),
-        ReplayError::RecordCountMismatch { expected: 7, actual: 6 }
+        ReplayError::RecordCountMismatch {
+            expected: 7,
+            actual: 6
+        }
     ));
 }
 

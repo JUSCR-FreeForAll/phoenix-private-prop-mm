@@ -28,7 +28,7 @@ exclude = ["programs"]
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
-repository = "https://github.com/example/phoenix-private-prop-mm"
+repository = "https://github.com/GuiBibeau/phoenix-private-prop-mm"
 
 [workspace.dependencies]
 shared-types = { path = "crates/shared-types" }

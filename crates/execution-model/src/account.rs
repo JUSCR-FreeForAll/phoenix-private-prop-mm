@@ -104,10 +104,9 @@ impl VirtualAccount {
             let old_abs = u128::from(old_inv.unsigned_abs());
             let add = u128::from(fill.lots);
             let total = old_abs + add;
-            let num =
-                u128::from(self.avg_entry_e6) * old_abs + u128::from(fill.price_e6) * add;
-            self.avg_entry_e6 = u64::try_from((num + total / 2) / total)
-                .expect("avg entry fits u64");
+            let num = u128::from(self.avg_entry_e6) * old_abs + u128::from(fill.price_e6) * add;
+            self.avg_entry_e6 =
+                u64::try_from((num + total / 2) / total).expect("avg entry fits u64");
             self.inventory_lots = old_inv + signed_lots;
         } else {
             // Reducing (and possibly flipping through zero).
@@ -117,8 +116,7 @@ impl VirtualAccount {
             } else {
                 i128::from(self.avg_entry_e6) - i128::from(fill.price_e6)
             };
-            let realized =
-                per_lot * i128::from(close_lots) / i128::from(cfg.lot_notional_divisor);
+            let realized = per_lot * i128::from(close_lots) / i128::from(cfg.lot_notional_divisor);
             self.realized_pnl_e6 += realized;
             self.collateral_e6 += realized;
             self.inventory_lots = old_inv + signed_lots;
@@ -165,8 +163,7 @@ impl VirtualAccount {
         if self.inventory_lots == 0 {
             return 0;
         }
-        (i128::from(mark_mid_e6) - i128::from(self.avg_entry_e6))
-            * i128::from(self.inventory_lots)
+        (i128::from(mark_mid_e6) - i128::from(self.avg_entry_e6)) * i128::from(self.inventory_lots)
             / i128::from(lot_notional_divisor)
     }
 }

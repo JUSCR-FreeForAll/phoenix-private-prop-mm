@@ -2,7 +2,7 @@
 //! `create_account_with_seed`, update with raw 40-byte `seq ++ payload`
 //! instructions signed by the compiled-in publisher/admin key.
 
-use anyhow::{Result, anyhow};
+use anyhow::{anyhow, Result};
 use doppler_types::{MmOracle, MmOraclePayload};
 use solana_instruction::{AccountMeta, Instruction};
 use solana_keypair::Keypair;
@@ -52,9 +52,7 @@ impl OracleDriver {
     }
 
     pub fn next_sequence(&self) -> u64 {
-        self.seq
-            .fetch_add(1, std::sync::atomic::Ordering::Relaxed)
-            + 1
+        self.seq.fetch_add(1, std::sync::atomic::Ordering::Relaxed) + 1
     }
 
     pub fn last_sequence(&self) -> u64 {

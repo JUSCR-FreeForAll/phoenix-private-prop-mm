@@ -180,10 +180,7 @@ pub fn set_risk_config(accounts: &[AccountInfo], data: &[u8]) -> ProgramResult {
     write_pod(config, &cfg)
 }
 
-fn require_guardian_or_admin(
-    signer: &AccountInfo,
-    cfg: &VaultConfig,
-) -> Result<(), ProgramError> {
+fn require_guardian_or_admin(signer: &AccountInfo, cfg: &VaultConfig) -> Result<(), ProgramError> {
     require_signer(signer, PropVaultError::MissingSignature)?;
     if signer.key() != &cfg.guardian && signer.key() != &cfg.admin {
         return Err(PropVaultError::UnauthorizedGuardian.into());

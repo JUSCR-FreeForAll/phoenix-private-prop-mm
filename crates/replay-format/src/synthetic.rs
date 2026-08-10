@@ -477,8 +477,8 @@ impl Engine {
     #[allow(clippy::cast_possible_wrap)]
     fn emit_index(&mut self, plan: &StepPlan) {
         let noise_ticks = i64::from(self.rng.gen_range(0..5u32)) - 2;
-        let px = (self.center_ticks + noise_ticks) * self.params.tick_e6 as i64
-            + plan.index_offset_e6;
+        let px =
+            (self.center_ticks + noise_ticks) * self.params.tick_e6 as i64 + plan.index_offset_e6;
         let confidence = 10_000 + u64::from(self.rng.gen_range(0..10_000u32));
         self.push(ReplayEvent::Index {
             price_e6: px.max(1) as u64,
@@ -528,7 +528,14 @@ pub fn generate(
         source_count: 3,
         status_flags: 0,
     });
-    let plan0 = plan_for(scenario, 0, total_steps, e.center_ticks, anchor_ticks, params);
+    let plan0 = plan_for(
+        scenario,
+        0,
+        total_steps,
+        e.center_ticks,
+        anchor_ticks,
+        params,
+    );
     let (bids, asks) = e.ladder(&plan0);
     e.bids = bids;
     e.asks = asks;
@@ -537,7 +544,14 @@ pub fn generate(
 
     for step in 0..total_steps {
         e.ts_ms += params.step_ms;
-        let plan = plan_for(scenario, step, total_steps, e.center_ticks, anchor_ticks, params);
+        let plan = plan_for(
+            scenario,
+            step,
+            total_steps,
+            e.center_ticks,
+            anchor_ticks,
+            params,
+        );
         if let Some(status) = plan.status_marker {
             e.push(ReplayEvent::MarketStatus { status });
         }
@@ -628,7 +642,12 @@ pub fn write_scenario_files(dir: impl AsRef<Path>) -> Result<Vec<Manifest>> {
     let params = GenParams::default();
     let mut manifests = Vec::with_capacity(Scenario::ALL.len());
     for scenario in Scenario::ALL {
-        let records = generate(scenario, scenario.default_seed(), DEFAULT_DURATION_S, &params);
+        let records = generate(
+            scenario,
+            scenario.default_seed(),
+            DEFAULT_DURATION_S,
+            &params,
+        );
         let name = format!("{:02}_{}", scenario.id(), scenario.name());
         let mut writer = RecordingWriter::create(
             dir,

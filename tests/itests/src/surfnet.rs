@@ -12,8 +12,8 @@ use std::process::{Child, Command, Stdio};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
-use anyhow::{Context, Result, anyhow, bail};
-use serde_json::{Value, json};
+use anyhow::{anyhow, bail, Context, Result};
+use serde_json::{json, Value};
 use solana_commitment_config::CommitmentConfig;
 use solana_instruction::Instruction;
 use solana_keypair::Keypair;
@@ -33,10 +33,22 @@ pub const BPF_LOADER_2: &str = "BPFLoader2111111111111111111111111111111111";
 /// The four real mainnet Phoenix protocol ELFs, hash-pinned in
 /// `fixtures/programs-cache`, installed at their canonical addresses.
 pub const MAINNET_PROGRAMS: &[(&str, &str)] = &[
-    ("EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih", "phoenix_eternal.so"),
-    ("EMBERpYNE6ehWmXymZZS2skiFmCa9V5dp14e1iduM5qy", "phoenix_ember.so"),
-    ("RiSeVw3ZjNfsaXPRb4mgaqYaEEt41pNNJoDvVh7pgQj", "phoenix_hawkeye.so"),
-    ("F1ightu9cujFYo34k9CabifLrJT8qzfDVM2Q7BqhJn2W", "phoenix_flight.so"),
+    (
+        "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+        "phoenix_eternal.so",
+    ),
+    (
+        "EMBERpYNE6ehWmXymZZS2skiFmCa9V5dp14e1iduM5qy",
+        "phoenix_ember.so",
+    ),
+    (
+        "RiSeVw3ZjNfsaXPRb4mgaqYaEEt41pNNJoDvVh7pgQj",
+        "phoenix_hawkeye.so",
+    ),
+    (
+        "F1ightu9cujFYo34k9CabifLrJT8qzfDVM2Q7BqhJn2W",
+        "phoenix_flight.so",
+    ),
 ];
 
 static TX_NONCE: AtomicU64 = AtomicU64::new(1);
@@ -207,7 +219,13 @@ impl Surfnet {
                 bail!(
                     "surfnet on port {} not healthy after {timeout:?}; log tail:\n{}",
                     self.port,
-                    tail.chars().rev().take(2000).collect::<String>().chars().rev().collect::<String>()
+                    tail.chars()
+                        .rev()
+                        .take(2000)
+                        .collect::<String>()
+                        .chars()
+                        .rev()
+                        .collect::<String>()
                 );
             }
             std::thread::sleep(Duration::from_millis(200));
@@ -248,7 +266,10 @@ impl Surfnet {
 
     /// Jump the chain clock to an absolute slot (keeps ticking afterwards).
     pub fn time_travel_to_slot(&self, absolute_slot: u64) -> Result<()> {
-        self.cheat("surfnet_timeTravel", json!([{ "absoluteSlot": absolute_slot }]))?;
+        self.cheat(
+            "surfnet_timeTravel",
+            json!([{ "absoluteSlot": absolute_slot }]),
+        )?;
         Ok(())
     }
 
@@ -276,8 +297,7 @@ impl Surfnet {
     pub fn install_mainnet_programs(&self) -> Result<()> {
         let cache = repo_root().join("fixtures/programs-cache");
         for (addr, file) in MAINNET_PROGRAMS {
-            let elf = std::fs::read(cache.join(file))
-                .with_context(|| format!("reading {file}"))?;
+            let elf = std::fs::read(cache.join(file)).with_context(|| format!("reading {file}"))?;
             let pk: Pubkey = addr.parse().unwrap();
             self.set_account(&pk, 10_000_000_000, &elf, BPF_LOADER_2, true)?;
             // Read back and prove installation.
@@ -358,7 +378,12 @@ impl Surfnet {
 
     /// Deploy one of OUR programs through the standard CLI path
     /// (`solana program deploy --program-id <keypair> <so>`).
-    pub fn deploy_program(&self, so: &std::path::Path, program_keypair: &std::path::Path, payer_keypair: &std::path::Path) -> Result<()> {
+    pub fn deploy_program(
+        &self,
+        so: &std::path::Path,
+        program_keypair: &std::path::Path,
+        payer_keypair: &std::path::Path,
+    ) -> Result<()> {
         let out = Command::new(solana_cli_path())
             .arg("program")
             .arg("deploy")
@@ -420,12 +445,7 @@ impl Surfnet {
         }
 
         let blockhash = self.rpc.get_latest_blockhash()?;
-        let tx = Transaction::new_signed_with_payer(
-            &all,
-            Some(&payer.pubkey()),
-            &uniq,
-            blockhash,
-        );
+        let tx = Transaction::new_signed_with_payer(&all, Some(&payer.pubkey()), &uniq, blockhash);
         let sig = self.rpc.send_transaction_with_config(
             &tx,
             RpcSendTransactionConfig {
@@ -482,13 +502,10 @@ impl Surfnet {
 
     /// Simulate a transaction (used for Hawkeye ViewMargin reads) and return
     /// base64-decoded return data.
-    pub fn simulate_return_data(
-        &self,
-        payer: &Keypair,
-        ixs: &[Instruction],
-    ) -> Result<Vec<u8>> {
+    pub fn simulate_return_data(&self, payer: &Keypair, ixs: &[Instruction]) -> Result<Vec<u8>> {
         let blockhash = self.rpc.get_latest_blockhash()?;
-        let tx = Transaction::new_signed_with_payer(ixs, Some(&payer.pubkey()), &[payer], blockhash);
+        let tx =
+            Transaction::new_signed_with_payer(ixs, Some(&payer.pubkey()), &[payer], blockhash);
         let serialized = wire_encode_transaction(&tx);
         let v: Value = self.rpc.send(
             RpcRequest::SimulateTransaction,
@@ -497,11 +514,7 @@ impl Surfnet {
         )?;
         let val = &v["value"];
         if !val["err"].is_null() {
-            bail!(
-                "simulation failed: {} logs:\n{}",
-                val["err"],
-                val["logs"]
-            );
+            bail!("simulation failed: {} logs:\n{}", val["err"], val["logs"]);
         }
         let data_b64 = val["returnData"]["data"][0]
             .as_str()
@@ -530,12 +543,24 @@ pub fn encode_b64(data: &[u8]) -> String {
     const AL: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     let mut out = String::with_capacity(data.len().div_ceil(3) * 4);
     for chunk in data.chunks(3) {
-        let b = [chunk[0], *chunk.get(1).unwrap_or(&0), *chunk.get(2).unwrap_or(&0)];
+        let b = [
+            chunk[0],
+            *chunk.get(1).unwrap_or(&0),
+            *chunk.get(2).unwrap_or(&0),
+        ];
         let n = (u32::from(b[0]) << 16) | (u32::from(b[1]) << 8) | u32::from(b[2]);
         out.push(AL[(n >> 18) as usize & 63] as char);
         out.push(AL[(n >> 12) as usize & 63] as char);
-        out.push(if chunk.len() > 1 { AL[(n >> 6) as usize & 63] as char } else { '=' });
-        out.push(if chunk.len() > 2 { AL[n as usize & 63] as char } else { '=' });
+        out.push(if chunk.len() > 1 {
+            AL[(n >> 6) as usize & 63] as char
+        } else {
+            '='
+        });
+        out.push(if chunk.len() > 2 {
+            AL[n as usize & 63] as char
+        } else {
+            '='
+        });
     }
     out
 }

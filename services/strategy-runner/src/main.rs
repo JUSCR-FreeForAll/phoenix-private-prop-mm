@@ -10,7 +10,7 @@ use std::path::PathBuf;
 
 use anyhow::{Context, Result};
 use clap::Parser;
-use driver::{Driver, MakerPolicy, policy::FullV0};
+use driver::{policy::FullV0, Driver, MakerPolicy};
 use execution_model::{FillModelKind, SimConfig};
 use replay_format::RecordingReader;
 use serde::Deserialize;

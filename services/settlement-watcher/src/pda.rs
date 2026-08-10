@@ -43,7 +43,13 @@ pub fn epoch_state(vault_program: &Pubkey, config: &Pubkey, epoch: u64) -> Pubke
 
 /// `["batch", config, u64_le(epoch), u64_le(id), [kind]]` vs the vault
 /// program (kind: 0 deposit / 1 withdrawal).
-pub fn batch(vault_program: &Pubkey, config: &Pubkey, epoch: u64, batch_id: u64, kind: u8) -> Pubkey {
+pub fn batch(
+    vault_program: &Pubkey,
+    config: &Pubkey,
+    epoch: u64,
+    batch_id: u64,
+    kind: u8,
+) -> Pubkey {
     Pubkey::find_program_address(
         &[
             shared_types::SEED_BATCH,

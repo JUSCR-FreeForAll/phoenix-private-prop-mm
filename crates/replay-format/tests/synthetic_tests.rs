@@ -72,10 +72,7 @@ fn check_book_consistency(scenario: Scenario, records: &[ReplayRecord]) {
         last = Some((rec.seq, rec.ts_ms, rec.slot));
 
         match &rec.event {
-            ReplayEvent::L2Snapshot {
-                bids: sb,
-                asks: sa,
-            } => {
+            ReplayEvent::L2Snapshot { bids: sb, asks: sa } => {
                 saw_snapshot = true;
                 bids = sb.iter().map(|l| (l.price_e6, l.lots)).collect();
                 asks = sa.iter().map(|l| (l.price_e6, l.lots)).collect();
@@ -111,19 +108,19 @@ fn check_book_consistency(scenario: Scenario, records: &[ReplayRecord]) {
                 match aggressor {
                     // Buyer lifts the best ask.
                     Side::Bid => {
-                        let (&best, &displayed) =
-                            asks.iter().next().unwrap_or_else(|| {
-                                panic!("{name}: buy print with empty ask side")
-                            });
+                        let (&best, &displayed) = asks
+                            .iter()
+                            .next()
+                            .unwrap_or_else(|| panic!("{name}: buy print with empty ask side"));
                         assert_eq!(*price_e6, best, "{name}: buy print off the touch");
                         assert!(*lots <= displayed, "{name}: print larger than displayed");
                     }
                     // Seller hits the best bid.
                     Side::Ask => {
-                        let (&best, &displayed) =
-                            bids.iter().next_back().unwrap_or_else(|| {
-                                panic!("{name}: sell print with empty bid side")
-                            });
+                        let (&best, &displayed) = bids
+                            .iter()
+                            .next_back()
+                            .unwrap_or_else(|| panic!("{name}: sell print with empty bid side"));
                         assert_eq!(*price_e6, best, "{name}: sell print off the touch");
                         assert!(*lots <= displayed, "{name}: print larger than displayed");
                     }
@@ -134,9 +131,7 @@ fn check_book_consistency(scenario: Scenario, records: &[ReplayRecord]) {
             | ReplayEvent::MarketStatus { .. } => {}
         }
 
-        if let (Some((&bb, _)), Some((&ba, _))) =
-            (bids.iter().next_back(), asks.iter().next())
-        {
+        if let (Some((&bb, _)), Some((&ba, _))) = (bids.iter().next_back(), asks.iter().next()) {
             assert!(bb < ba, "{name}: crossed book after seq {}", rec.seq);
         }
     }

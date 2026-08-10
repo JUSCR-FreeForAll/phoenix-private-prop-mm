@@ -27,8 +27,7 @@ use solana_signer::Signer;
 use chain::{ChainSender, RpcChain};
 use ixn::{LedgerKeys, VaultKeys};
 use shared_types::{
-    ActivateSharesArgs, CreateBatchArgs, OpenEpochArgs, SettleBatchArgs, SettlementKind,
-    u128_to_le,
+    u128_to_le, ActivateSharesArgs, CreateBatchArgs, OpenEpochArgs, SettleBatchArgs, SettlementKind,
 };
 
 #[derive(Parser)]
@@ -119,8 +118,7 @@ fn load_keypair(path: &std::path::Path) -> Result<Keypair> {
 fn main() -> Result<()> {
     tracing_subscriber::fmt()
         .with_env_filter(
-            tracing_subscriber::EnvFilter::try_from_default_env()
-                .unwrap_or_else(|_| "info".into()),
+            tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into()),
         )
         .init();
     let cli = Cli::parse();

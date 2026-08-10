@@ -32,8 +32,9 @@ use crate::phoenix::{
     split_arena_tail, trader_base_lots, view_margin, GlobalConfigKeys, MarketAccounts,
     OrderbookView, PostOnlyOrder, ORDER_FLAG_REDUCE_ONLY,
 };
-use crate::state::{load_config, parse_args, require_key, require_signer,
-    verify_execution_authority, write_pod};
+use crate::state::{
+    load_config, parse_args, require_key, require_signer, verify_execution_authority, write_pod,
+};
 
 /// Pure tick conversion (host-tested). Errors if the price is zero, the
 /// denominator is zero/overflowing, or the price does not divide exactly.
@@ -90,9 +91,7 @@ pub fn implied_margin_bps(margin_e6: u128, gross_notional_e6: u128, fallback_bps
     if gross_notional_e6 == 0 || margin_e6 == 0 {
         return fallback_bps;
     }
-    let bps = margin_e6
-        .saturating_mul(10_000)
-        .div_ceil(gross_notional_e6);
+    let bps = margin_e6.saturating_mul(10_000).div_ceil(gross_notional_e6);
     u16::try_from(bps).unwrap_or(u16::MAX)
 }
 
@@ -254,7 +253,11 @@ pub fn replace_quote_pair(accounts: &[AccountInfo], data: &[u8]) -> ProgramResul
     }
 
     // (6) oracle guard (risk-increasing rules, PRD §8.4).
-    require_key(doppler_feed, &cfg.doppler_feed, PropVaultError::InvalidDopplerFeed)?;
+    require_key(
+        doppler_feed,
+        &cfg.doppler_feed,
+        PropVaultError::InvalidDopplerFeed,
+    )?;
     if !doppler_feed.is_owned_by(&cfg.doppler_program) {
         return Err(PropVaultError::InvalidDopplerFeed.into());
     }
@@ -299,7 +302,11 @@ pub fn replace_quote_pair(accounts: &[AccountInfo], data: &[u8]) -> ProgramResul
     // Market account block (validates phoenix accounts + reads tick size).
     let block = MarketBlock::load(accounts, 4, &cfg, config.key())?;
     let hawkeye = hawkeye_program;
-    require_key(hawkeye, &cfg.hawkeye_program, PropVaultError::InvalidHawkeyeProgram)?;
+    require_key(
+        hawkeye,
+        &cfg.hawkeye_program,
+        PropVaultError::InvalidHawkeyeProgram,
+    )?;
 
     // (9) e6 → ticks with exact divisibility, then oracle deviation bound.
     let tick_size = block.orderbook_view.tick_size_in_quote_lots_per_base_lot;
@@ -411,11 +418,7 @@ pub fn replace_quote_pair(accounts: &[AccountInfo], data: &[u8]) -> ProgramResul
 
     // -- execute: cancel resting quotes, then post the wanted sides ---------
     let bump_seed = [cfg.execution_authority_bump];
-    let ea_seeds = seeds!(
-        SEED_EXECUTION_AUTHORITY,
-        config.key().as_ref(),
-        &bump_seed
-    );
+    let ea_seeds = seeds!(SEED_EXECUTION_AUTHORITY, config.key().as_ref(), &bump_seed);
     let signer = [Signer::from(&ea_seeds)];
     let market = block.market_accounts();
     market.cancel_all(&signer)?;
@@ -468,11 +471,7 @@ pub fn cancel_all(accounts: &[AccountInfo]) -> ProgramResult {
     }
     let block = MarketBlock::load(accounts, 2, &cfg, config.key())?;
     let bump_seed = [cfg.execution_authority_bump];
-    let ea_seeds = seeds!(
-        SEED_EXECUTION_AUTHORITY,
-        config.key().as_ref(),
-        &bump_seed
-    );
+    let ea_seeds = seeds!(SEED_EXECUTION_AUTHORITY, config.key().as_ref(), &bump_seed);
     let signer = [Signer::from(&ea_seeds)];
     block.market_accounts().cancel_all(&signer)
 }
@@ -527,11 +526,7 @@ pub fn place_reduce_only(accounts: &[AccountInfo], data: &[u8]) -> ProgramResult
     }
 
     let bump_seed = [cfg.execution_authority_bump];
-    let ea_seeds = seeds!(
-        SEED_EXECUTION_AUTHORITY,
-        config.key().as_ref(),
-        &bump_seed
-    );
+    let ea_seeds = seeds!(SEED_EXECUTION_AUTHORITY, config.key().as_ref(), &bump_seed);
     let signer = [Signer::from(&ea_seeds)];
     block.market_accounts().place_post_only(
         &PostOnlyOrder {

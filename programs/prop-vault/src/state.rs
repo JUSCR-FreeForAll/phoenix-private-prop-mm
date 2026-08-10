@@ -149,9 +149,11 @@ pub fn verify_vault_authority(
     config_key: &Pubkey,
     bump: u8,
 ) -> Result<(), ProgramError> {
-    let expected =
-        create_program_address(&[SEED_VAULT_AUTHORITY, config_key.as_ref(), &[bump]], &crate::ID)
-            .map_err(|_| ProgramError::from(PropVaultError::InvalidPda))?;
+    let expected = create_program_address(
+        &[SEED_VAULT_AUTHORITY, config_key.as_ref(), &[bump]],
+        &crate::ID,
+    )
+    .map_err(|_| ProgramError::from(PropVaultError::InvalidPda))?;
     if &expected != account.key() {
         return Err(PropVaultError::InvalidPda.into());
     }
@@ -215,7 +217,13 @@ pub fn load_batch(
     let epoch_le = epoch.to_le_bytes();
     let batch_le = batch_id.to_le_bytes();
     let (expected, _) = find_program_address(
-        &[SEED_BATCH, config_key.as_ref(), &epoch_le, &batch_le, &[kind]],
+        &[
+            SEED_BATCH,
+            config_key.as_ref(),
+            &epoch_le,
+            &batch_le,
+            &[kind],
+        ],
         &crate::ID,
     );
     if &expected != account.key() {
