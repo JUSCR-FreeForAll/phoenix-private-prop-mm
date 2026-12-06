@@ -1,0 +1,9 @@
+**
+!requirements-temporal.txt
+!engine.py
+!adapters.py
+!cli.py
+!temporal_worker.py
+!test_engine.py
+!temporal_smoke.py
+!Dockerfile

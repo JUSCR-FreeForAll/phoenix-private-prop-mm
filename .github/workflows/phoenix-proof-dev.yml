@@ -1,0 +1,76 @@
+name: Phoenix Proof Engine dev
+on:
+  push:
+    branches: [master, integration/github-native-temporal]
+    paths:
+      - 'phoenix-proof-engine/**'
+      - '.github/workflows/phoenix-proof-dev.yml'
+  pull_request:
+    paths:
+      - 'phoenix-proof-engine/**'
+      - '.github/workflows/phoenix-proof-dev.yml'
+  workflow_dispatch:
+    inputs:
+      cloud_smoke:
+        description: 'Run synthetic workflow in a configured dedicated Temporal dev namespace'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: phoenix-proof-engine
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m unittest -v
+      - run: python -m compileall -q engine.py adapters.py cli.py temporal_worker.py temporal_smoke.py
+      - run: python -m pip install -r requirements-temporal.txt
+      - run: python temporal_smoke.py
+  package:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: docker build -t phoenix-proof-dev:${GITHUB_SHA} phoenix-proof-engine
+      - run: docker run --rm --network none phoenix-proof-dev:${GITHUB_SHA}
+      - run: docker save phoenix-proof-dev:${GITHUB_SHA} | gzip > phoenix-proof-dev.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phoenix-proof-dev-image
+          path: phoenix-proof-dev.tar.gz
+          retention-days: 7
+  cloud-smoke:
+    if: github.event_name == 'workflow_dispatch' && inputs.cloud_smoke && github.ref == 'refs/heads/master'
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: temporal-dev
+    defaults:
+      run:
+        working-directory: phoenix-proof-engine
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements-temporal.txt
+      - name: Run isolated synthetic workflow only
+        env:
+          TEMPORAL_ADDRESS: ${{ vars.TEMPORAL_ADDRESS }}
+          TEMPORAL_NAMESPACE: ${{ vars.TEMPORAL_NAMESPACE }}
+          TEMPORAL_API_KEY: ${{ secrets.TEMPORAL_API_KEY }}
+        run: python temporal_smoke.py --cloud
